@@ -34,7 +34,7 @@ def test_qdrant_builder_uses_secret_ref_and_shared_tls(monkeypatch) -> None:
     values = {
         "DB_HOST": "vector.example.invalid",
         "DB_PORT": 6333,
-        "QDRANT_API_KEY_REF": "secret://runtime/qdrant",
+        "QDRANT_API_KEY_REF": "secret://runtime/qdrant",  # noqa: V106 — test fixture value
         "QDRANT_REQUEST_TIMEOUT": 30,
     }
     factory = MagicMock(return_value=MagicMock())
@@ -67,7 +67,7 @@ def test_postgres_requires_runtime_secret_references(monkeypatch) -> None:
         "DB_PORT": 5432,
         "DBNAME": "vectors",
         "DB_USERNAME_REF": "",
-        "DB_PASSWORD_REF": "secret://runtime/password",
+        "DB_PASSWORD_REF": "secret://runtime/password",  # noqa: V106 — test fixture value
     }
     monkeypatch.setattr(
         "vector_mcp.vector_api._configured",

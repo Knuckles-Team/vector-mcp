@@ -227,7 +227,9 @@ class PostgreSQL(VectorDB):
         with self._connection() as connection, connection.cursor() as cursor:
             if not self._exists(connection, collection_name):
                 raise ValueError("collection_not_found")
-            cursor.execute(sql.SQL("DROP TABLE {}").format(sql.Identifier(table_name)))
+            cursor.execute(  # noqa: S608 — sql.Identifier() safely quotes table identifiers
+                sql.SQL("DROP TABLE {}").format(sql.Identifier(table_name))
+            )
             cursor.execute(
                 sql.SQL("DELETE FROM {} WHERE collection_name = %s").format(
                     sql.Identifier(_CATALOG)

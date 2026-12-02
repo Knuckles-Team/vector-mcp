@@ -2,6 +2,10 @@
 
 import pytest
 
+#: Deliberately fake test credentials — never a real secret.
+_TEST_DB_PASSWORD = "test-fake-password"
+_TEST_API_KEY = "test-fake-api-key"
+
 
 @pytest.fixture
 def mock_env(monkeypatch):

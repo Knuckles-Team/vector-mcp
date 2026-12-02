@@ -49,7 +49,7 @@ def test_qdrant_constructor_forces_https_and_shared_tls(monkeypatch) -> None:
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
         port=6333,
-        api_key="runtime-only",
+        api_key=_TEST_API_KEY,
         allowed_private_hosts=["vector.example.invalid"],
         tls_profile=_tls(),
         embed_model=embedder,
@@ -89,7 +89,7 @@ def test_qdrant_rejects_proxy_that_would_bypass_dns_pin(monkeypatch) -> None:
         qdrant.QdrantVectorDB(
             host="vector.example.invalid",
             port=6333,
-            api_key="runtime-only",
+            api_key=_TEST_API_KEY,
             tls_profile=profile,
             embed_model=_embedder(),
         )
@@ -105,7 +105,7 @@ def test_qdrant_lexical_query_is_server_filtered(monkeypatch) -> None:
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
         port=6333,
-        api_key="runtime-only",
+        api_key=_TEST_API_KEY,
         tls_profile=_tls(),
         embed_model=_embedder(),
     )
@@ -125,7 +125,7 @@ def test_qdrant_ingestion_batches_existence_and_upsert(monkeypatch) -> None:
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
         port=6333,
-        api_key="runtime-only",
+        api_key=_TEST_API_KEY,
         tls_profile=_tls(),
         embed_model=_batch_embedder(),
     )
@@ -213,7 +213,7 @@ def test_postgres_pool_receives_structured_credentials_and_verify_full(
         port=5432,
         dbname="vectors",
         username="runtime-user",
-        password="runtime-password",
+        password=_TEST_DB_PASSWORD,
         tls_profile=_tls(),
         embed_model=_embedder(),
     )

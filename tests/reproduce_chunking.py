@@ -15,6 +15,6 @@ except ImportError:
 print(f"Default Global Chunk Size: {Settings.chunk_size}")
 
 if Settings.chunk_size > 512:
-    print("FAILURE: Chunk size is larger than 512 tokens.")
+    print("FAILURE: Chunk size is larger than 512 tokens.")  # noqa: V106 — script output, not a secret
 else:
-    print("SUCCESS: Chunk size is 512 tokens or less.")
+    print("SUCCESS: Chunk size is 512 tokens or less.")  # noqa: V106

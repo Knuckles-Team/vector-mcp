@@ -45,7 +45,7 @@ def test_doctor_sanitizes_unavailable_secret_reference(monkeypatch) -> None:
 def test_doctor_passes_named_and_referenced_tls_selectors(monkeypatch) -> None:
     values = {
         "POSTGRES_TLS_PROFILE": "managed-profile",
-        "POSTGRES_TLS_PROFILE_REF": "secret://runtime/tls-profile",
+        "POSTGRES_TLS_PROFILE_REF": "secret://runtime/tls-profile",  # noqa: V106 — test fixture value
     }
     monkeypatch.setattr(
         doctor, "setting", lambda name, default=None: values.get(name, default)
@@ -72,5 +72,5 @@ def test_doctor_passes_named_and_referenced_tls_selectors(monkeypatch) -> None:
     assert observed == {
         "service": "postgres",
         "profile_name": "managed-profile",
-        "profile_ref": "secret://runtime/tls-profile",
+        "profile_ref": "secret://runtime/tls-profile",  # noqa: V106 — test fixture value
     }

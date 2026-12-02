@@ -52,7 +52,7 @@ def mongo_db():
             port=27017,
             dbname="vectordb",
             username="mongo",
-            password="password",
+            password=_TEST_DB_PASSWORD,
             collection_name="test_col_mongo",
         )
         return db
@@ -107,7 +107,7 @@ def couchbase_db():
         db = CouchbaseVectorDB(
             connection_string="couchbase://localhost",
             username="Administrator",
-            password="password",
+            password=_TEST_DB_PASSWORD,
             dbname="vector_db",
             collection_name="test_col_cb",
         )
