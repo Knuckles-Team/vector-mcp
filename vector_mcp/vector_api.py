@@ -510,6 +510,7 @@ class Api:
     def collection_stats(
         self, *, db_type: str | None = None, collection_name: str | None = None
     ) -> dict[str, Any]:
+        """Item count, dimension, embedding model and distance metric of a collection."""
         name = self._collection(collection_name)
         physical = self._physical_collection(name, "kg:read")
         database = self._database(db_type, physical)
@@ -529,6 +530,7 @@ class Api:
         collection_name: str | None = None,
         item_id: str,
     ) -> dict[str, Any]:
+        """One item of a collection by id; an unknown id is the ``item_not_found`` refusal."""
         name = self._collection(collection_name)
         physical = self._physical_collection(name, "kg:read")
         if not isinstance(item_id, str) or not item_id or len(item_id) > 512:
