@@ -22,6 +22,9 @@ import pytest
 
 from vector_mcp.vectordb.base import VectorDBFactory
 
+#: Deliberately fake test credentials - never a real secret.
+_TEST_DB_PASSWORD = "test-fake-password"
+
 
 def _tls():
     return SimpleNamespace(

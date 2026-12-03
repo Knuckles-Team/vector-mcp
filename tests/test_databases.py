@@ -5,6 +5,9 @@ from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
 from vector_mcp.vectordb.postgres import PostgreSQL
 from vector_mcp.vectordb.qdrant import QdrantVectorDB
 
+#: Deliberately fake test credentials - never a real secret.
+_TEST_DB_PASSWORD = "test-fake-password"
+
 
 @pytest.fixture
 def sample_docs():

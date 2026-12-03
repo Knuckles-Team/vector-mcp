@@ -6,6 +6,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
+#: Deliberately fake test credentials - never a real secret.
+_TEST_DB_PASSWORD = "test-fake-password"
+_TEST_API_KEY = "test-fake-api-key"
+
 
 def _tls():
     return SimpleNamespace(
