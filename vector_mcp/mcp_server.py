@@ -55,6 +55,10 @@ def _collection(value: str | None) -> str | None:
     return value
 
 
+def _present(**values):
+    return {k: v for k, v in values.items() if v is not None}
+
+
 def _entitled(namespace: str, names: list[str]) -> list[str]:
     """Filter ``names`` to what the calling identity may reach.
 
@@ -260,6 +264,55 @@ def register_collection_management_tools(mcp: FastMCP):
     ) -> dict:
         """Lists the collections of the caller's identity in the vector database."""
         return await _list_collections_action(client, _backend(db_type))
+
+    @mcp.tool(
+        tags={"collection_management", "operation", "granular"},
+        annotations={
+            "title": "Collection Statistics",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+    )
+    async def vector_collection_stats(
+        db_type: str | None = _DB_TYPE,
+        collection_name: str | None = _COLLECTION_NAME_FIELD,
+        client=Depends(get_client),
+    ) -> dict:
+        """Returns the item count, dimension, embedding model and distance metric of a collection."""
+        return await run_blocking(
+            client.collection_stats,
+            **_present(
+                db_type=_backend(db_type), collection_name=_collection(collection_name)
+            ),
+        )
+
+    @mcp.tool(
+        tags={"collection_management", "operation", "granular"},
+        annotations={
+            "title": "Get Item",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+    )
+    async def vector_get_item(
+        db_type: str | None = _DB_TYPE,
+        collection_name: str | None = _COLLECTION_NAME_FIELD,
+        item_id: str | None = Field(default=None, description="item id"),
+        client=Depends(get_client),
+    ) -> dict:
+        """Fetches one item of a collection by its id."""
+        return await run_blocking(
+            client.get_item,
+            **_present(
+                db_type=_backend(db_type),
+                collection_name=_collection(collection_name),
+                item_id=item_id,
+            ),
+        )
 
 
 def _validate_search_question(question: str | None, number_results: int | None) -> None:

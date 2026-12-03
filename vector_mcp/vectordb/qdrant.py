@@ -212,7 +212,7 @@ class QdrantVectorDB(VectorDB):
         identifiers = [str(document["id"]) for document in docs]
         if len(set(identifiers)) != len(identifiers):
             raise ValueError("document_ids_duplicate")
-        vectors = document_embeddings(docs, self.embed_model)
+        vectors = document_embeddings(docs, self.embed_model, self._dimension)
         self._reject_existing_documents(name, identifiers, _upsert)
         points = self._build_points(docs, identifiers, vectors)
         if points:
@@ -312,6 +312,16 @@ class QdrantVectorDB(VectorDB):
                 ]
             )
         return results
+
+    def collection_stats(self, collection_name: str | None = None) -> dict[str, Any]:
+        name = collection_name or self.collection_name
+        vectors = self.client.get_collection(name).config.params.vectors
+        count = self.client.count(collection_name=name, exact=True).count
+        return {
+            "count": int(count),
+            "dimension": int(vectors.size),
+            "distance_metric": "cosine",
+        }
 
     def close(self) -> None:
         self.client.close()

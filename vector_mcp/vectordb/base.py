@@ -1,7 +1,7 @@
 #!/usr/bin/python
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Protocol, TypedDict, runtime_checkable
 
 Metadata = Mapping[str, Any] | None
@@ -70,8 +70,25 @@ def _validate_embedding_vectors(vectors: list[list[float]], doc_count: int) -> N
         raise ValueError("embedding_invalid")
 
 
-def document_embeddings(docs: list[Document], embed_model: Any) -> list[list[float]]:
+def embedding_model_name(embed_model: Any) -> str:
+    """Name of the embedding model, for collection statistics."""
+    for attribute in ("model_name", "model"):
+        value = getattr(embed_model, attribute, None)
+        if isinstance(value, str) and value:
+            return value
+    return type(embed_model).__name__
+
+
+def document_embeddings(
+    docs: list[Document],
+    embed_model: Any,
+    expected_dimension: int | Callable[[], int] | None = None,
+) -> list[list[float]]:
     """Resolve one finite, dimension-consistent vector per document.
+
+    A supplied vector whose size differs from ``expected_dimension`` (the size of
+    the query embedding the collection is built for) raises the typed refusal
+    ``vector_dimension_mismatch``.
 
     Missing vectors use the model's batch API when available, collapsing up to the
     public ingestion bound into one model request instead of one request per document.
@@ -88,6 +105,12 @@ def document_embeddings(docs: list[Document], embed_model: Any) -> list[list[flo
 
     vectors = [vector for vector in resolved if vector is not None]
     _validate_embedding_vectors(vectors, len(docs))
+    if expected_dimension is not None and len(missing) < len(docs):
+        expected = (
+            expected_dimension() if callable(expected_dimension) else expected_dimension
+        )
+        if len(vectors[0]) != expected:
+            raise ValueError("vector_dimension_mismatch")
     return vectors
 
 

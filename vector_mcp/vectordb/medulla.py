@@ -233,7 +233,11 @@ class MedullaVectorDB(VectorDB):
             existing = client.nodes.has_batch(identifiers)
             if any(existing.get(identifier, False) for identifier in identifiers):
                 raise ValueError("document_exists")
-        vectors = document_embeddings(docs, self.embed_model)
+        vectors = document_embeddings(
+            docs,
+            self.embed_model,
+            lambda: len(self._embedding("vector dimension probe", query=True)),
+        )
 
         def populate(transaction: Any) -> None:
             for document, identifier, vector in zip(
@@ -404,6 +408,14 @@ class MedullaVectorDB(VectorDB):
                 scored.append(result)
         scored.sort(key=lambda item: item[1], reverse=True)
         return scored[:n_results]
+
+    def collection_stats(self, collection_name: str | None = None) -> dict[str, Any]:
+        client = self._client_for(collection_name)
+        return {
+            "count": len(client.nodes.list() or []),
+            "dimension": len(self._embedding("vector dimension probe", query=True)),
+            "distance_metric": "cosine",
+        }
 
     def close(self) -> None:
         for client in self._clients.values():

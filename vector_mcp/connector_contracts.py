@@ -116,6 +116,31 @@ CONTRACTS = (
         ),
     ),
     ToolUseContract(
+        task="inspect-collection",
+        description="Read a collection's size, dimension, embedding model and metric, then fetch one item by id.",
+        steps=(
+            ToolStep(
+                tool="vector_collection_stats",
+                params=("db_type", "collection_name"),
+                result=(
+                    "count",
+                    "dimension",
+                    "embedding_model",
+                    "distance_metric",
+                ),
+                refusals=(
+                    Refusal(code="NOT_FOUND", when="the collection does not exist"),
+                ),
+            ),
+            ToolStep(
+                tool="vector_get_item",
+                params=("db_type", "collection_name", "item_id"),
+                result=("item",),
+                refusals=(Refusal(code="NOT_FOUND", when="the item does not exist"),),
+            ),
+        ),
+    ),
+    ToolUseContract(
         task="answer-from-corpus",
         description="Retrieve ranked chunks for a question, fused when both signals matter.",
         steps=(
@@ -215,6 +240,15 @@ LINKS = (
         skills=("vector-collection-management",),
     ),
     SurfaceLink(
+        task="inspect-collection",
+        tools=("vector_collection_stats", "vector_get_item"),
+        prompts=(
+            "vector-mcp-operator",
+            "vector-mcp-knowledge-librarian",
+        ),
+        skills=("vector-collection-management",),
+    ),
+    SurfaceLink(
         task="answer-from-corpus",
         tools=(
             "vector_search",
@@ -250,6 +284,7 @@ ROLES = (
             "inventory-collections",
             "build-collection",
             "retire-collection",
+            "inspect-collection",
         ),
     ),
     BusinessRole(

@@ -32,7 +32,13 @@ from scion_sdk.tls.resolve import resolve_tls_profile
 
 from vector_mcp.backend_policy import ensure_backend_available
 from vector_mcp.session import resolve_session
-from vector_mcp.vectordb.base import Document, QueryResults, VectorDB, VectorDBFactory
+from vector_mcp.vectordb.base import (
+    Document,
+    QueryResults,
+    VectorDB,
+    VectorDBFactory,
+    embedding_model_name,
+)
 
 _COLLECTION = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,39}$")
 _PRIVATE_METADATA = re.compile(
@@ -499,6 +505,49 @@ class Api:
                 names.append(rendered.removeprefix(prefix))
         return {
             "collections": [{"collection_name": name} for name in sorted(set(names))]
+        }
+
+    def collection_stats(
+        self, *, db_type: str | None = None, collection_name: str | None = None
+    ) -> dict[str, Any]:
+        name = self._collection(collection_name)
+        physical = self._physical_collection(name, "kg:read")
+        database = self._database(db_type, physical)
+        stats = self._invoke(database.collection_stats, physical)
+        return {
+            "collection": name,
+            "count": int(stats["count"]),
+            "dimension": int(stats["dimension"]),
+            "embedding_model": embedding_model_name(self.embed_model),
+            "distance_metric": str(stats["distance_metric"]),
+        }
+
+    def get_item(
+        self,
+        *,
+        db_type: str | None = None,
+        collection_name: str | None = None,
+        item_id: str,
+    ) -> dict[str, Any]:
+        name = self._collection(collection_name)
+        physical = self._physical_collection(name, "kg:read")
+        if not isinstance(item_id, str) or not item_id or len(item_id) > 512:
+            raise ValueError("item_id_invalid")
+        found = self._invoke(
+            self._database(db_type, physical).get_documents_by_ids,
+            [item_id],
+            physical,
+        )
+        if not found:
+            raise ValueError("item_not_found")
+        document = found[0]
+        return {
+            "collection": name,
+            "item": {
+                "id": str(document.get("id", "")),
+                "content": self._sanitize_text(str(document.get("content", ""))),
+                "metadata": self._sanitize_metadata(document.get("metadata") or {}),
+            },
         }
 
     def semantic_search(

@@ -12,6 +12,8 @@ class MockApiClient:
         self.add_documents = MagicMock()
         self.delete_collection = MagicMock()
         self.list_collections = MagicMock()
+        self.collection_stats = MagicMock()
+        self.get_item = MagicMock()
         self.semantic_search = MagicMock()
         self.lexical_search = MagicMock()
         self.search = MagicMock()
@@ -21,6 +23,8 @@ class MockApiClient:
         self.add_documents.reset_mock()
         self.delete_collection.reset_mock()
         self.list_collections.reset_mock()
+        self.collection_stats.reset_mock()
+        self.get_item.reset_mock()
         self.semantic_search.reset_mock()
         self.lexical_search.reset_mock()
         self.search.reset_mock()
@@ -59,7 +63,6 @@ async def test_vector_collection_management_tools(mock_client_methods):
     mcp, _, _ = get_mcp_instance()
     # one client for the whole test: the session's request ids are the replay ledger's keys
     async with Client(mcp) as client:
-
         # 1. Test create_collection
         mock_client_methods.create_collection.return_value = {"status": "created"}
         res = await client.call_tool(
@@ -135,12 +138,13 @@ async def test_vector_collection_management_tools(mock_client_methods):
 
 
 @pytest.mark.asyncio
+@pytest.mark.spec("VECTOR-R001.3")
+@pytest.mark.spec("VECTOR-R001.6")
 async def test_vector_search_tools(mock_client_methods):
     """Verify tool registration and dependency execution for vector search."""
     mcp, _, _ = get_mcp_instance()
     # one client for the whole test: the session's request ids are the replay ledger's keys
     async with Client(mcp) as client:
-
         # 1. Test semantic_search
         mock_client_methods.semantic_search.return_value = {"results": []}
         res = await client.call_tool(
@@ -209,6 +213,42 @@ async def test_vector_search_tools(mock_client_methods):
         # 4. Arguments the tool does not declare are rejected
         with pytest.raises(Exception, match="action"):
             await client.call_tool("vector_search", {"action": "invalid_action"})
+
+
+@pytest.mark.asyncio
+@pytest.mark.spec("CONN-VECTOR-MCP-DATA-PLATFORM-OPERATIONS-R001")
+async def test_collection_stats_and_get_by_id(mock_client_methods):
+    """Stats return the four fields and a get fetches one item by id."""
+    mcp, _, _ = get_mcp_instance()
+    stats = {
+        "collection": "docs",
+        "count": 4,
+        "dimension": 3,
+        "embedding_model": "embed-model",
+        "distance_metric": "cosine",
+    }
+    mock_client_methods.collection_stats.return_value = stats
+    mock_client_methods.get_item.return_value = {
+        "collection": "docs",
+        "item": {"id": "a", "content": "text", "metadata": {}},
+    }
+    async with Client(mcp) as client:
+        res = await client.call_tool(
+            "vector_collection_stats",
+            {"db_type": "medulla", "collection_name": "docs"},
+        )
+        assert json.loads(res.content[0].text) == stats
+        mock_client_methods.collection_stats.assert_called_once_with(
+            db_type="medulla", collection_name="docs"
+        )
+        res = await client.call_tool(
+            "vector_get_item",
+            {"db_type": "medulla", "collection_name": "docs", "item_id": "a"},
+        )
+        assert json.loads(res.content[0].text)["item"]["id"] == "a"
+        mock_client_methods.get_item.assert_called_once_with(
+            db_type="medulla", collection_name="docs", item_id="a"
+        )
 
 
 def test_mcp_server_cli_execution():

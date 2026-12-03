@@ -68,6 +68,8 @@ Embedding is handled server-side by the configured embedding model
 | `vector_create_collection` | get-or-create a collection, optionally seeded from documents |
 | `vector_add_documents` | add documents to an existing collection |
 | `vector_list_collections` | list the collections the caller may see |
+| `vector_collection_stats` | item count, dimension, embedding model and distance metric of a collection |
+| `vector_get_item` | fetch one item of a collection by its id |
 | `vector_delete_collection` | delete a collection (needs `confirm`) |
 
 ### Key parameters

@@ -13,7 +13,9 @@
     "tools": [
       "vector_add_documents",
       "vector_create_collection",
+      "vector_collection_stats",
       "vector_delete_collection",
+      "vector_get_item",
       "vector_lexical_search",
       "vector_list_collections",
       "vector_search",

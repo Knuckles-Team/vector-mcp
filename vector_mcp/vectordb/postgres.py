@@ -213,6 +213,29 @@ class PostgreSQL(VectorDB):
                 raise ValueError("collection_not_found")
         return name
 
+    def collection_stats(self, collection_name: str | None = None) -> dict[str, Any]:
+        name = collection_name or self.collection_name
+        table_name = _table_name(name)
+        with self._connection() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                sql.SQL("SELECT dimension FROM {} WHERE collection_name = %s").format(
+                    sql.Identifier(_CATALOG)
+                ),
+                (name,),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise ValueError("collection_not_found")
+            cursor.execute(
+                sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table_name))
+            )
+            count = cursor.fetchone()[0]
+        return {
+            "count": int(count),
+            "dimension": int(row[0]),
+            "distance_metric": "cosine",
+        }
+
     def get_collections(self) -> list[str]:
         with self._connection() as connection, connection.cursor() as cursor:
             cursor.execute(
@@ -248,7 +271,7 @@ class PostgreSQL(VectorDB):
         name = collection_name or self.collection_name
         table_name = _table_name(name)
         rows = []
-        vectors = document_embeddings(docs, self.embed_model)
+        vectors = document_embeddings(docs, self.embed_model, self._dimension)
         for document, embedding in zip(docs, vectors, strict=True):
             content = str(document["content"])
             rows.append(

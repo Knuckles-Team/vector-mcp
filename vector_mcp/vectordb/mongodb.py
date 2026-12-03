@@ -192,6 +192,14 @@ class MongoDBAtlasVectorDB(VectorDB):
         if self.active_collection == collection_name:
             self.active_collection = ""
 
+    def collection_stats(self, collection_name: str | None = None) -> dict[str, Any]:
+        count = self._collection(collection_name).count_documents({})
+        return {
+            "count": int(count),
+            "dimension": self._dimension(),
+            "distance_metric": "cosine",
+        }
+
     @staticmethod
     def _doc(value: dict[str, Any]) -> Document:
         return Document(
@@ -208,7 +216,7 @@ class MongoDBAtlasVectorDB(VectorDB):
         **_kwargs: Any,
     ) -> None:
         collection = self._collection(collection_name)
-        vectors = document_embeddings(docs, self.embed_model)
+        vectors = document_embeddings(docs, self.embed_model, self._dimension)
         values: list[dict[str, Any]] = []
         for document, embedding in zip(docs, vectors, strict=True):
             content = str(document["content"])
