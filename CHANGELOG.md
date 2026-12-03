@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Collection statistics and get-by-id tools; vector_dimension_mismatch refusal for supplied embeddings; bound the vector indexing and search rows to proving tests.
+- `vector_collection_stats` and `vector_get_item` are served tools with contract steps, prompt and skill links.
 
 ## [3.3.9] - 2026-12-03
 
