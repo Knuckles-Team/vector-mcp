@@ -3,6 +3,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
+from fastmcp import Client
 
 
 class MockApiClient:
@@ -56,152 +57,158 @@ async def test_health_check_route():
 async def test_vector_collection_management_tools(mock_client_methods):
     """Verify tool registration and dependency execution for collection management."""
     mcp, _, _ = get_mcp_instance()
+    # one client for the whole test: the session's request ids are the replay ledger's keys
+    async with Client(mcp) as client:
 
-    # 1. Test create_collection
-    mock_client_methods.create_collection.return_value = {"status": "created"}
-    res = await mcp.call_tool(
-        "vector_create_collection",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "overwrite": True,
-        },
-    )
-    # FastMCP call_tool returns a ToolResult. Inspect res.content[0].text
-    assert "status" in res.content[0].text
-    assert "created" in res.content[0].text
-    mock_client_methods.create_collection.assert_called_once_with(
-        db_type="medulla", collection_name="test_collection", overwrite=True
-    )
+        # 1. Test create_collection
+        mock_client_methods.create_collection.return_value = {"status": "created"}
+        res = await client.call_tool(
+            "vector_create_collection",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "overwrite": True,
+            },
+        )
+        # FastMCP call_tool returns a ToolResult. Inspect res.content[0].text
+        assert "status" in res.content[0].text
+        assert "created" in res.content[0].text
+        mock_client_methods.create_collection.assert_called_once_with(
+            db_type="medulla", collection_name="test_collection", overwrite=True
+        )
 
-    # 2. Test add_documents
-    mock_client_methods.add_documents.return_value = {"status": "added"}
-    mock_client_methods.reset_mock()
-    res = await mcp.call_tool(
-        "vector_add_documents",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "document_contents": ["Hello world"],
-        },
-    )
-    assert "status" in res.content[0].text
-    assert "added" in res.content[0].text
-    mock_client_methods.add_documents.assert_called_once_with(
-        db_type="medulla",
-        collection_name="test_collection",
-        document_contents=["Hello world"],
-    )
+        # 2. Test add_documents
+        mock_client_methods.add_documents.return_value = {"status": "added"}
+        mock_client_methods.reset_mock()
+        res = await client.call_tool(
+            "vector_add_documents",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "document_contents": ["Hello world"],
+            },
+        )
+        assert "status" in res.content[0].text
+        assert "added" in res.content[0].text
+        mock_client_methods.add_documents.assert_called_once_with(
+            db_type="medulla",
+            collection_name="test_collection",
+            document_contents=["Hello world"],
+        )
 
-    # 3. Test delete_collection
-    mock_client_methods.delete_collection.return_value = {"status": "deleted"}
-    mock_client_methods.reset_mock()
-    res = await mcp.call_tool(
-        "vector_delete_collection",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "confirm": True,
-        },
-    )
-    assert "status" in res.content[0].text
-    assert "deleted" in res.content[0].text
-    mock_client_methods.delete_collection.assert_called_once_with(
-        db_type="medulla", collection_name="test_collection", confirm=True
-    )
+        # 3. Test delete_collection
+        mock_client_methods.delete_collection.return_value = {"status": "deleted"}
+        mock_client_methods.reset_mock()
+        res = await client.call_tool(
+            "vector_delete_collection",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "confirm": True,
+            },
+            # a destructive tool runs only with an approval reference
+            meta={"arbora/approval_ref": "approval-test"},
+        )
+        assert "status" in res.content[0].text
+        assert "deleted" in res.content[0].text
+        mock_client_methods.delete_collection.assert_called_once_with(
+            db_type="medulla", collection_name="test_collection", confirm=True
+        )
 
-    # 4. Test list_collections
-    mock_client_methods.list_collections.return_value = {
-        "collections": ["col1", "col2"]
-    }
-    mock_client_methods.reset_mock()
-    res = await mcp.call_tool(
-        "vector_list_collections",
-        {
-            "db_type": "medulla",
-        },
-    )
-    assert "col1" in res.content[0].text
-    mock_client_methods.list_collections.assert_called_once_with(db_type="medulla")
+        # 4. Test list_collections
+        mock_client_methods.list_collections.return_value = {
+            "collections": ["col1", "col2"]
+        }
+        mock_client_methods.reset_mock()
+        res = await client.call_tool(
+            "vector_list_collections",
+            {
+                "db_type": "medulla",
+            },
+        )
+        assert "col1" in res.content[0].text
+        mock_client_methods.list_collections.assert_called_once_with(db_type="medulla")
 
-    # 5. The action-routed tool is gone
-    with pytest.raises(Exception, match="Unknown tool"):
-        await mcp.call_tool("vector_collection_management", {})
+        # 5. The action-routed tool is gone
+        with pytest.raises(Exception, match="Unknown tool"):
+            await client.call_tool("vector_collection_management", {})
 
 
 @pytest.mark.asyncio
 async def test_vector_search_tools(mock_client_methods):
     """Verify tool registration and dependency execution for vector search."""
     mcp, _, _ = get_mcp_instance()
+    # one client for the whole test: the session's request ids are the replay ledger's keys
+    async with Client(mcp) as client:
 
-    # 1. Test semantic_search
-    mock_client_methods.semantic_search.return_value = {"results": []}
-    res = await mcp.call_tool(
-        "vector_semantic_search",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "question": "What is AI?",
-            "number_results": 5,
-        },
-    )
-    assert "results" in res.content[0].text
-    mock_client_methods.semantic_search.assert_called_once_with(
-        db_type="medulla",
-        collection_name="test_collection",
-        question="What is AI?",
-        number_results=5,
-    )
+        # 1. Test semantic_search
+        mock_client_methods.semantic_search.return_value = {"results": []}
+        res = await client.call_tool(
+            "vector_semantic_search",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "question": "What is AI?",
+                "number_results": 5,
+            },
+        )
+        assert "results" in res.content[0].text
+        mock_client_methods.semantic_search.assert_called_once_with(
+            db_type="medulla",
+            collection_name="test_collection",
+            question="What is AI?",
+            number_results=5,
+        )
 
-    # 2. Test lexical_search
-    mock_client_methods.lexical_search.return_value = {"results": []}
-    mock_client_methods.reset_mock()
-    res = await mcp.call_tool(
-        "vector_lexical_search",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "question": "What is AI?",
-            "number_results": 3,
-        },
-    )
-    assert "results" in res.content[0].text
-    mock_client_methods.lexical_search.assert_called_once_with(
-        db_type="medulla",
-        collection_name="test_collection",
-        question="What is AI?",
-        number_results=3,
-    )
+        # 2. Test lexical_search
+        mock_client_methods.lexical_search.return_value = {"results": []}
+        mock_client_methods.reset_mock()
+        res = await client.call_tool(
+            "vector_lexical_search",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "question": "What is AI?",
+                "number_results": 3,
+            },
+        )
+        assert "results" in res.content[0].text
+        mock_client_methods.lexical_search.assert_called_once_with(
+            db_type="medulla",
+            collection_name="test_collection",
+            question="What is AI?",
+            number_results=3,
+        )
 
-    # 3. Test hybrid search
-    mock_client_methods.search.return_value = {"results": []}
-    mock_client_methods.reset_mock()
-    res = await mcp.call_tool(
-        "vector_search",
-        {
-            "db_type": "medulla",
-            "collection_name": "test_collection",
-            "question": "What is AI?",
-            "number_results": 2,
-            "semantic_weight": 0.7,
-            "lexical_weight": 0.3,
-            "rrf_k": 60,
-        },
-    )
-    assert "results" in res.content[0].text
-    mock_client_methods.search.assert_called_once_with(
-        db_type="medulla",
-        collection_name="test_collection",
-        question="What is AI?",
-        number_results=2,
-        semantic_weight=0.7,
-        lexical_weight=0.3,
-        rrf_k=60,
-    )
+        # 3. Test hybrid search
+        mock_client_methods.search.return_value = {"results": []}
+        mock_client_methods.reset_mock()
+        res = await client.call_tool(
+            "vector_search",
+            {
+                "db_type": "medulla",
+                "collection_name": "test_collection",
+                "question": "What is AI?",
+                "number_results": 2,
+                "semantic_weight": 0.7,
+                "lexical_weight": 0.3,
+                "rrf_k": 60,
+            },
+        )
+        assert "results" in res.content[0].text
+        mock_client_methods.search.assert_called_once_with(
+            db_type="medulla",
+            collection_name="test_collection",
+            question="What is AI?",
+            number_results=2,
+            semantic_weight=0.7,
+            lexical_weight=0.3,
+            rrf_k=60,
+        )
 
-    # 4. Arguments the tool does not declare are rejected
-    with pytest.raises(Exception, match="action"):
-        await mcp.call_tool("vector_search", {"action": "invalid_action"})
+        # 4. Arguments the tool does not declare are rejected
+        with pytest.raises(Exception, match="action"):
+            await client.call_tool("vector_search", {"action": "invalid_action"})
 
 
 def test_mcp_server_cli_execution():
