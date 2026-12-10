@@ -90,7 +90,7 @@ def mongodb_db(backends, tls_profile, embed_model):
     uri = (
         f"mongodb://{backends['MONGO_INITDB_ROOT_USERNAME']}:"
         f"{backends['MONGO_INITDB_ROOT_PASSWORD']}@{backends['MONGODB_HOST']}:27017"
-        "/?authSource=admin"
+        "/?authSource=admin&directConnection=true"
     )
     db = MongoDBAtlasVectorDB(
         uri=uri,

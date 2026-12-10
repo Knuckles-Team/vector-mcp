@@ -59,7 +59,7 @@ jobs:
       - name: Backend logs on failure
         if: failure()
         run: |
-          for name in postgres qdrant mongodb; do
+          for name in postgres qdrant mongodb mongodb-server; do
             echo "== $name"
             docker logs --tail 40 "vector-test-$name" 2>&1 || true
           done

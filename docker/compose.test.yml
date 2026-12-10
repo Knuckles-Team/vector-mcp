@@ -36,19 +36,36 @@ services:
       default:
         ipv4_address: 172.31.77.11
 
-  # MongoDB with authentication and required TLS
-  mongodb:
-    image: docker.io/mongo@sha256:0a914fea59146911ea5109112e93a7a2013d8f5c606aae12d86ad3c17b9df4ff  # mongo 9.0.9, newest release; earlier images refuse to start on Linux kernels 6.19 and newer
-    container_name: vector-test-mongodb
+  # MongoDB with Atlas Search (the backend needs search indexes, which a plain
+  # mongod does not serve). The server speaks plaintext only on the internal
+  # address below; the TLS terminator in front is the address clients dial.
+  mongodb-server:
+    image: docker.io/mongodb/mongodb-atlas-local@sha256:bb4d49b8828884bc523cab1f4e39ed6fa3615e56d30439410ba1446677c12ffa  # mongodb-atlas-local 8.2, pinned for reproducible tests
+    container_name: vector-test-mongodb-server
+    hostname: mongodb-server
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGODB_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGODB_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "runner", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    networks:
+      default:
+        ipv4_address: 172.31.77.22
+
+  mongodb:
+    image: docker.io/alpine/socat@sha256:0e7fa20211dba39c1759e602901c4b0121a17ab626cdce7f2c001ad73a5f6771  # alpine/socat, pinned for reproducible tests
+    container_name: vector-test-mongodb
+    depends_on:
+      mongodb-server:
+        condition: service_healthy
     volumes:
       - ${BACKEND_PKI_DIR}:/pki:ro
     command: >-
-      mongod --tlsMode requireTLS --tlsCertificateKeyFile /pki/mongodb.pem
-      --tlsCAFile /pki/ca.pem --tlsAllowConnectionsWithoutCertificates
-      --bind_ip_all
+      OPENSSL-LISTEN:27017,reuseaddr,fork,cert=/pki/mongodb.crt,key=/pki/mongodb.key,verify=0
+      TCP:172.31.77.22:27017
     networks:
       default:
         ipv4_address: 172.31.77.12
