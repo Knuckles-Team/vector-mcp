@@ -22,8 +22,7 @@ mcp = [ "scion-sdk[mcp]>=0.14.1,<0.15",]
 postgres = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
 qdrant = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
 mongodb = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
-chromadb = [ "scion-sdk[vector-chroma,mcp]>=0.14.1,<0.15",]
-all = [ "vector-mcp[mcp,postgres,qdrant,mongodb,chromadb]>=2.1.2",]
+all = [ "vector-mcp[mcp,postgres,qdrant,mongodb]>=2.1.2",]
 test = [
     "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0",]
 

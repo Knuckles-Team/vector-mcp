@@ -303,8 +303,7 @@ _25 package + 20 inherited variable(s). Auto-generated from `.env.example` + the
 Every variable the server reads, grouped by purpose. See [`.env.example`](.env.example) for the
 canonical, copy-paste list — including the `DATABASE_TYPE` / `GRAPH_SERVICE_SOCKET` /
 `GRAPH_SERVICE_AUTH_SECRET` connection settings for the native medulla backend. Backend
-endpoints, database locations, and credentials for opt-in providers (Postgres/Qdrant/Mongo/
-Chroma/Couchbase) are never README-documented literal values or MCP tool arguments — they resolve
+endpoints, database locations, and credentials for opt-in providers (Postgres/Qdrant/Mongo) are never README-documented literal values or MCP tool arguments — they resolve
 through AgentConfig and `secret://`/`env://`/`vault://` references at runtime.
 
 ### MCP server / transport

@@ -1,9 +1,8 @@
 # Backing Platform — Vector Databases
 
-`vector-mcp` is a **client** of a vector database. ChromaDB runs entirely on the
-local filesystem and needs no external service; the other supported backends —
-**PostgreSQL/PGVector**, **Qdrant**, **MongoDB**, and **Couchbase** — connect to a
-deployed database. This page provides Docker recipes for deploying one locally to
+`vector-mcp` is a **client** of a vector database. The supported backends —
+**PostgreSQL/PGVector**, **Qdrant** and **MongoDB** — connect to a deployed database
+(the default medulla backend needs no separate service). This page provides Docker recipes for deploying one locally to
 serve as the target of the connector's `*_URL` / credential settings. For production
 topologies, follow each database's upstream documentation.
 
@@ -84,31 +83,6 @@ the Qdrant API key). Deploy the one the operator need:
       mongo_data:
     ```
 
-=== "Couchbase"
-
-    ```yaml
-    # docker/couchbase.compose.yml
-    services:
-      couchbase:
-        image: docker.io/couchbase@sha256:c4254e37f5a5db3d13eb990d89862765db44b4f96b6283190c2e6c8a20d760d7  # couchbase, originally tagged `latest`
-        container_name: vector-couchbase
-        restart: unless-stopped
-        environment:
-          COUCHBASE_ADMINISTRATOR_USERNAME: Administrator
-          COUCHBASE_ADMINISTRATOR_PASSWORD: password
-          COUCHBASE_BUCKET: vector_db
-          COUCHBASE_BUCKET_RAMSIZE: 256
-        ports:
-          - "8091:8091"
-          - "8093:8093"
-          - "11210:11210"
-        volumes:
-          - couchbase_data:/opt/couchbase/var
-
-    volumes:
-      couchbase_data:
-    ```
-
 ```bash
 docker compose -f docker/postgres.compose.yml up -d
 docker exec vector-postgres pg_isready -U postgres        # wait until ready
@@ -130,9 +104,6 @@ export EMBEDDING_MODEL_ID=text-embedding-nomic-embed-text-v2-moe
 
 vector-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 ```
-
-ChromaDB requires no service — set `DATABASE_TYPE=chromadb` and a `DATABASE_PATH`
-on the local filesystem.
 
 ## Combined deployment
 

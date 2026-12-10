@@ -14,8 +14,6 @@ STORE_CLIENTS = (
     "qdrant-client",
     "psycopg",
     "pymongo",
-    "chromadb",
-    "llama-index-vector-stores-chroma",
 )
 
 
@@ -27,7 +25,6 @@ def test_store_extras_come_from_the_sdk() -> None:
         "postgres": "vector",
         "qdrant": "vector",
         "mongodb": "vector",
-        "chromadb": "vector-chroma",
     }
     for extra, sdk_extra in expected.items():
         assert len(extras[extra]) == 1
