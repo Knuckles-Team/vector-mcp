@@ -79,6 +79,7 @@ AgentConfig fields:
 | PostgreSQL | `DB_HOST`, `DB_PORT`, `DBNAME` | `DB_USERNAME_REF`, `DB_PASSWORD_REF` | `POSTGRES_TLS_PROFILE` or `POSTGRES_TLS_PROFILE_REF` |
 | MongoDB Atlas | `DBNAME` | `MONGODB_URI_REF` | `MONGODB_TLS_PROFILE` or `MONGODB_TLS_PROFILE_REF` |
 | Qdrant | `DB_HOST`, `DB_PORT`, `QDRANT_HTTP_ALLOWED_PRIVATE_HOSTS` | `QDRANT_API_KEY_REF` | `QDRANT_TLS_PROFILE` or `QDRANT_TLS_PROFILE_REF` |
+| Couchbase | `DB_HOST`, `DBNAME` (bucket), `COUCHBASE_MANAGEMENT_PORT`, `COUCHBASE_QUERY_PORT`, `COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS` | `DB_USERNAME_REF`, `DB_PASSWORD_REF` | `COUCHBASE_TLS_PROFILE` or `COUCHBASE_TLS_PROFILE_REF` |
 | ChromaDB | `DB_HOST`, `DB_PORT`, `CHROMADB_HTTP_ALLOWED_PRIVATE_HOSTS` | `CHROMADB_API_KEY_REF` | `CHROMADB_TLS_PROFILE` or `CHROMADB_TLS_PROFILE_REF` |
 
 PostgreSQL always uses `verify-full`; MongoDB always enables certificate and hostname
@@ -86,6 +87,7 @@ verification; Qdrant is constructed as HTTPS with the resolved shared TLS profil
 per-request DNS-pinned transport. Private Qdrant hosts must be listed exactly in
 `QDRANT_HTTP_ALLOWED_PRIVATE_HOSTS`. Qdrant's pinned transport does not accept
 ambient or profile proxies; deploy it with a direct checked route.
+Couchbase is reached only over HTTPS on its management and query ports with the resolved shared TLS profile and the cluster credentials; every value travels as a query parameter. Its TLS endpoints must present a certificate the profile trusts, and private hosts must be listed exactly in `COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS`.
 ChromaDB is reached over HTTPS with the resolved shared TLS profile and a bearer
 token. Its server has no authentication of its own, so serve it behind a gateway that
 terminates TLS and requires the token; private hosts must be listed exactly in

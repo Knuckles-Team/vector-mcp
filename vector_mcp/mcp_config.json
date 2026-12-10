@@ -11,6 +11,7 @@
         "COLLECTION_MANAGEMENTTOOL": "True",
         "DATABASE_TYPE": "medulla",
         "CHROMADB_API_KEY_REF": "secret://runtime/chromadb-api-key",
+        "COUCHBASE_REQUEST_TIMEOUT": "30",
         "DB_PASSWORD_REF": "secret://runtime/db-password",
         "DB_PORT": "5432",
         "DB_USERNAME_REF": "secret://runtime/db-username",

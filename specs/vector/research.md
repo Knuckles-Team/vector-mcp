@@ -6,8 +6,9 @@ The `chromadb` server (1.x) does not authenticate requests. The connector theref
 terminates verified TLS and requires a bearer token, the same credential-plus-TLS contract as the other
 service backends. The `Backends` workflow runs that shape against the pinned server image.
 
-## Couchbase
+## Couchbase is reached over HTTPS and queried with named parameters
 
-Couchbase is not a supported backend. Its adapter spoke plaintext HTTP, tried an unauthenticated
-connection first and swallowed connection errors, so it was removed; requests for it are refused with
-`vector_database_type_unsupported`.
+The adapter uses the management REST API and N1QL over the TLS ports with the cluster credentials,
+and no client library. Values are named parameters, so no value is ever statement text. Vectors are
+stored unit-length and ranked by dot product in the query, which is the cosine similarity and needs no
+vector index. The `Backends` workflow reaches the cluster through a gateway that terminates verified TLS.

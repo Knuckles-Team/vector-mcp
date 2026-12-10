@@ -37,9 +37,9 @@ tool takes the `db_type` (or falls back to the server default); connection detai
 
 | Parameter | Notes |
 |-----------|-------|
-| `db_type` | Backend: `chromadb`, `postgres`, `qdrant`, `mongodb` |
+| `db_type` | Backend: `chromadb`, `postgres`, `qdrant`, `couchbase`, `mongodb` |
 | `host` / `port` | Networked backends |
-| `db_name` / `username` / `password` | Auth for postgres / mongodb |
+| `db_name` / `username` / `password` | Auth for postgres / couchbase / mongodb |
 | `collection_name` | Target collection (defaults to `memory` in the retriever) |
 
 Embedding is handled server-side by the configured embedding model

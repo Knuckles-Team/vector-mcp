@@ -10,6 +10,7 @@ def test_factory_advertises_only_current_contract_backends() -> None:
         "mongodb",
         "qdrant",
         "chromadb",
+        "couchbase",
     ]
     assert VectorDBFactory.DEFAULT_VECTOR_DB == "medulla"
 

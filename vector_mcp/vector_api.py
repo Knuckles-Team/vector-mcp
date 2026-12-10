@@ -206,6 +206,23 @@ def _create_database(db_type: str, collection_name: str, embed_model: Any) -> Ve
             embed_model=embed_model,
             collection_name=collection_name,
         )
+    if db_type == "couchbase":
+        return VectorDBFactory.create_vector_database(
+            db_type,
+            host=_safe_host(_required_text("DB_HOST")),
+            dbname=_required_text("DBNAME"),
+            username=_required_secret("DB_USERNAME_REF"),
+            password=_required_secret("DB_PASSWORD_REF"),
+            management_port=_positive_int("COUCHBASE_MANAGEMENT_PORT", 18091, 65_535),
+            query_port=_positive_int("COUCHBASE_QUERY_PORT", 18093, 65_535),
+            tls_profile=_tls("couchbase"),
+            allowed_private_hosts=_host_allowlist(
+                "COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS"
+            ),
+            timeout=_positive_int("COUCHBASE_REQUEST_TIMEOUT", 30, 300),
+            embed_model=embed_model,
+            collection_name=collection_name,
+        )
     raise VectorConfigurationError("vector_backend_unsupported")
 
 

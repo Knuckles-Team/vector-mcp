@@ -258,7 +258,7 @@ None. The constitution check passed.
 - `VECTOR-R001.4`: `vector_search` and `vector_collection_management` call `VectorAPI`, which raises `vector_dimension_mismatch` on a size mismatch; the backend factory raises `vector_database_type_unsupported` (vector_mcp/vectordb/base.py:322).
 - `VECTOR-R001.5`: `vector_search` and `vector_collection_management` reach each supported provider profile through the backend factory of `vector_mcp/vectordb/`.
 - `VECTOR-R001.6`: an MCP client calls `vector_search` (vector_mcp/mcp_server.py:332) with action `semantic_search`, which reaches `VectorAPI.semantic_search`.
-- `VECTOR-R001.7`: the installer reads the optional-dependency extras `postgres`, `qdrant`, `mongodb` and `chromadb` in `pyproject.toml`.
+- `VECTOR-R001.7`: the installer reads the optional-dependency extras `postgres`, `qdrant`, `mongodb`, `chromadb` and `couchbase` in `pyproject.toml`.
 
 ### Cross-repo seams
 
@@ -286,7 +286,7 @@ None. The constitution check passed.
 - `VECTOR-R001.4`: `vector_search` and `vector_collection_management` call `VectorAPI`, which raises `vector_dimension_mismatch` on a size mismatch; the backend factory raises `vector_database_type_unsupported` (vector_mcp/vectordb/base.py:322).
 - `VECTOR-R001.5`: `vector_search` and `vector_collection_management` reach each supported provider profile through the backend factory of `vector_mcp/vectordb/`.
 - `VECTOR-R001.6`: an MCP client calls `vector_search` (vector_mcp/mcp_server.py:332) with action `semantic_search`, which reaches `VectorAPI.semantic_search`.
-- `VECTOR-R001.7`: the installer reads the optional-dependency extras `postgres`, `qdrant`, `mongodb` and `chromadb` in `pyproject.toml`.
+- `VECTOR-R001.7`: the installer reads the optional-dependency extras `postgres`, `qdrant`, `mongodb`, `chromadb` and `couchbase` in `pyproject.toml`.
 
 ## Cross-repo seams
 

@@ -4871,6 +4871,9 @@ all = [
 chromadb = [
     { name = "scion-sdk", extra = ["mcp", "vector-chroma"] },
 ]
+couchbase = [
+    { name = "scion-sdk", extra = ["mcp"] },
+]
 mcp = [
     { name = "scion-sdk", extra = ["mcp"] },
 ]
@@ -4911,14 +4914,15 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=7.1.0" },
     { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8.0" },
     { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.14.1,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'couchbase'", specifier = ">=0.14.1,<0.15" },
     { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.14.1,<0.15" },
     { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'mongodb'", specifier = ">=0.14.1,<0.15" },
     { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'postgres'", specifier = ">=0.14.1,<0.15" },
     { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'qdrant'", specifier = ">=0.14.1,<0.15" },
     { name = "scion-sdk", extras = ["vector-chroma", "mcp"], marker = "extra == 'chromadb'", specifier = ">=0.14.1,<0.15" },
-    { name = "vector-mcp", extras = ["mcp", "postgres", "qdrant", "mongodb", "chromadb"], marker = "extra == 'all'", specifier = ">=2.1.2" },
+    { name = "vector-mcp", extras = ["mcp", "postgres", "qdrant", "mongodb", "chromadb", "couchbase"], marker = "extra == 'all'", specifier = ">=2.1.2" },
 ]
-provides-extras = ["mcp", "postgres", "qdrant", "mongodb", "chromadb", "all", "test"]
+provides-extras = ["mcp", "postgres", "qdrant", "mongodb", "couchbase", "chromadb", "all", "test"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-timeout", specifier = ">=2.4.0" }]

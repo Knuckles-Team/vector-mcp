@@ -254,7 +254,7 @@ extended schema bindings, and developer SDK references are maintained in
 | `DATABASE_TYPE` | `medulla` | Backend used when db_type is unspecified. Default is the native medulla engine (local, zero-infra, durable). Options: medulla, postgres, mongodb, qdrant. DATABASE_TYPE is the canonical variable; VECTOR_DB_TYPE is accepted as an alias for backward compatibility. |
 | `VECTOR_DB_TYPE` | `medulla` |  |
 | `DB_HOST` | — | postgres/qdrant/chromadb host |
-| `DBNAME` | — | postgres/mongodb database name |
+| `DBNAME` | — | postgres/mongodb database name, couchbase bucket |
 | `DB_PORT` | `5432` |  |
 | `DB_USERNAME_REF` | `secret://runtime/db-username` |  |
 | `DB_PASSWORD_REF` | `secret://runtime/db-password` |  |
@@ -263,6 +263,10 @@ extended schema bindings, and developer SDK references are maintained in
 | `QDRANT_HTTP_ALLOWED_PRIVATE_HOSTS` | — | comma-separated SSRF allowlist for a private Qdrant host |
 | `CHROMADB_API_KEY_REF` | `secret://runtime/chromadb-api-key` | bearer token the ChromaDB gateway requires |
 | `CHROMADB_HTTP_ALLOWED_PRIVATE_HOSTS` | — | comma-separated SSRF allowlist for a private ChromaDB host |
+| `COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS` | — | comma-separated SSRF allowlist for a private Couchbase host |
+| `COUCHBASE_MANAGEMENT_PORT` | `18091` | HTTPS management port |
+| `COUCHBASE_QUERY_PORT` | `18093` | HTTPS query port |
+| `COUCHBASE_REQUEST_TIMEOUT` | `30` | seconds, 1-300 |
 | `POSTGRES_REQUEST_TIMEOUT` | `30` | seconds, 1-300 |
 | `POSTGRES_MAX_POOL_SIZE` | `20` | connections, 1-100 |
 | `MONGODB_REQUEST_TIMEOUT_MS` | `30000` | milliseconds, 1-300000 |
@@ -306,7 +310,7 @@ Every variable the server reads, grouped by purpose. See [`.env.example`](.env.e
 canonical, copy-paste list — including the `DATABASE_TYPE` / `GRAPH_SERVICE_SOCKET` /
 `GRAPH_SERVICE_AUTH_SECRET` connection settings for the native medulla backend. Backend
 endpoints, database locations, and credentials for opt-in providers (Postgres/Qdrant/Mongo/
-ChromaDB) are never README-documented literal values or MCP tool arguments — they resolve
+ChromaDB/Couchbase) are never README-documented literal values or MCP tool arguments — they resolve
 through AgentConfig and `secret://`/`env://`/`vault://` references at runtime.
 
 ### MCP server / transport

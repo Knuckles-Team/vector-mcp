@@ -78,8 +78,10 @@ only when selected.
   a bearer token from a secret reference, the shared egress policy, typed refusals and bounded
   reads. Its server has no authentication of its own, so it is served behind a TLS gateway that
   requires the token. A local `path` opens an embedded store for single-process use.
-- **Couchbase** was removed: it is not a served backend. `db_type="couchbase"` raises
-  `vector_database_type_unsupported`.
+- **Couchbase**: a served provider over HTTPS only (management REST and N1QL on the TLS ports),
+  with the cluster credentials from secret references, verified TLS from the shared profile, the
+  shared egress policy and typed refusals. Values travel as N1QL named parameters; only validated
+  names appear in a statement. Vectors are stored unit-length and ranked by dot product.
 
 ### Implementation notes
 

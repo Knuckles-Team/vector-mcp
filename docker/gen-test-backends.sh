@@ -18,6 +18,7 @@ postgres_ip=172.31.77.11
 mongodb_ip=172.31.77.12
 qdrant_ip=172.31.77.13
 chromadb_ip=172.31.77.14
+couchbase_ip=172.31.77.15
 
 openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj "/CN=vector-mcp throwaway test CA" \
   -keyout ca.key -out ca.pem -addext "basicConstraints=critical,CA:TRUE" \
@@ -37,6 +38,7 @@ issue postgres "$postgres_ip"
 issue mongodb "$mongodb_ip"
 issue qdrant "$qdrant_ip"
 issue chromadb "$chromadb_ip"
+issue couchbase "$couchbase_ip"
 cat mongodb.crt mongodb.key > mongodb.pem
 rm -f ca.key ca.srl
 # Throwaway keys on an ephemeral runner; the containers run as their own users.
@@ -56,6 +58,10 @@ secret() { openssl rand -hex 24; }
   echo "QDRANT_API_KEY=$(secret)"
   echo "CHROMADB_HOST=$chromadb_ip"
   echo "CHROMADB_API_KEY=$(secret)"
+  echo "COUCHBASE_HOST=$couchbase_ip"
+  echo "COUCHBASE_ADMIN_USER=vector"
+  echo "COUCHBASE_ADMIN_PASSWORD=$(secret)"
+  echo "COUCHBASE_BUCKET=vectordb"
 } > backends.env
 chmod 0600 backends.env
 
@@ -78,3 +84,24 @@ http {
 }
 CONF
 chmod 0644 chromadb-gateway.conf
+
+# Couchbase serves plaintext on its own ports; clients dial this gateway, which
+# terminates verified TLS on the management and query ports.
+cat > couchbase-gateway.conf <<CONF
+events {}
+http {
+  proxy_read_timeout 120s;
+  ssl_certificate /pki/couchbase.crt;
+  ssl_certificate_key /pki/couchbase.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  server {
+    listen 18091 ssl;
+    location / { proxy_pass http://172.31.77.25:8091; }
+  }
+  server {
+    listen 18093 ssl;
+    location / { proxy_pass http://172.31.77.25:8093; }
+  }
+}
+CONF
+chmod 0644 couchbase-gateway.conf

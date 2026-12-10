@@ -17,6 +17,7 @@ from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
 from vector_mcp.vectordb.chromadb import ChromaVectorDB
+from vector_mcp.vectordb.couchbase import CouchbaseVectorDB
 from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
 from vector_mcp.vectordb.postgres import PostgreSQL
 from vector_mcp.vectordb.qdrant import QdrantVectorDB
@@ -152,6 +153,22 @@ def chromadb_db(backends, tls_profile, embed_model):
         tls_profile=tls_profile,
         api_key=backends["CHROMADB_API_KEY"],
         allowed_private_hosts=[backends["CHROMADB_HOST"]],
+        collection_name="test_collection",
+        embed_model=embed_model,
+    )
+    db.get_collections()
+    return db
+
+
+@pytest.fixture(scope="session")
+def couchbase_db(backends, tls_profile, embed_model):
+    db = CouchbaseVectorDB(
+        host=backends["COUCHBASE_HOST"],
+        dbname=backends["COUCHBASE_BUCKET"],
+        username=backends["COUCHBASE_ADMIN_USER"],
+        password=backends["COUCHBASE_ADMIN_PASSWORD"],
+        tls_profile=tls_profile,
+        allowed_private_hosts=[backends["COUCHBASE_HOST"]],
         collection_name="test_collection",
         embed_model=embed_model,
     )
