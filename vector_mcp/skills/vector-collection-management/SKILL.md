@@ -11,7 +11,7 @@ metadata:
 ---
 # Vector Collection Management
 
-Scope: Create, populate, list, and delete vector-store collections through the vector-mcp MCP server's collection tools (vector_create_collection, vector_add_documents, vector_delete_collection, vector_list_collections). Use when the agent must stand up a new RAG collection, ingest documents (from a directory, file paths/URLs, or raw text) into an existing collection, enumerate collections, or drop one — across any supported backend (chromadb, postgres/pgvector, qdrant, couchbase, mongodb). Do NOT use for running queries against a collection (use vector-hybrid-search) or for choosing/tuning a backend connection (vector-backend-operations).
+Scope: Create, populate, list, and delete vector-store collections through the vector-mcp MCP server's collection tools (vector_create_collection, vector_add_documents, vector_delete_collection, vector_list_collections). Use when the agent must stand up a new RAG collection, ingest documents (from a directory, file paths/URLs, or raw text) into an existing collection, enumerate collections, or drop one — across any supported backend (postgres/pgvector, qdrant, mongodb). Do NOT use for running queries against a collection (use vector-hybrid-search) or for choosing/tuning a backend connection (vector-backend-operations).
 
 Lifecycle operations on vector-store **collections** — the named indexes that hold
 embedded document chunks — via the `vector-mcp` MCP server. Four typed tools cover create / add / list / delete so the same call shape works
@@ -37,10 +37,9 @@ tool takes the `db_type` (or falls back to the server default); connection detai
 
 | Parameter | Notes |
 |-----------|-------|
-| `db_type` | Backend: `chromadb`, `postgres`, `qdrant`, `couchbase`, `mongodb` |
-| `db_path` | On-disk path (e.g. for embedded chromadb) |
+| `db_type` | Backend: `postgres`, `qdrant`, `mongodb` |
 | `host` / `port` | Networked backends |
-| `db_name` / `username` / `password` | Auth for postgres / couchbase / mongodb |
+| `db_name` / `username` / `password` | Auth for postgres / mongodb |
 | `collection_name` | Target collection (defaults to `memory` in the retriever) |
 
 Embedding is handled server-side by the configured embedding model
@@ -79,7 +78,7 @@ Embedding is handled server-side by the configured embedding model
 - `confirm` — required guard on `delete_collection`.
 
 ## Recipes
-Create a collection and seed it from the configured document root: `vector_create_collection` with `db_type="chromadb"`, `collection_name="handbook"`, `include_configured_directory=true`.
+Create a collection and seed it from the configured document root: `vector_create_collection` with `db_type="qdrant"`, `collection_name="handbook"`, `include_configured_directory=true`.
 
 Add inline text to an existing collection: `vector_add_documents` with `collection_name="handbook"`, `document_contents=["VPN setup: connect to gw-hq before syncing."]`.
 
