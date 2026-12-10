@@ -37,7 +37,7 @@ relevant backend extra must be installed on the server (`vector-mcp[postgres]`,
 
 1. Pick the engine from the workload: run `vector_list_collections` with the candidate `db_type` and verify the call returns a collection list (possibly empty) instead of a connection error.
 2. Confirm the matching extra is installed on the server (for example `vector-mcp[qdrant]`) by reading the error text of the probe call, and verify it is not an import error.
-3. Match the connection parameters to the engine using the table below: `host`/`port` for every engine, plus `db_name`/`username`/`password` for postgres and mongodb.
+3. Match the connection parameters to the engine using the table below: `host`/`port` for every engine, plus `db_name`/`username`/`password` for postgres and mongodb. Verify the parameters match one table row.
 4. When moving a corpus, call `vector_create_collection` and `vector_add_documents` on the target `db_type`. Verify with `vector_list_collections` that the new collection appears on the target backend.
 5. Reuse the same `db_type` on every later `vector_*` call and verify results come from the intended store by listing its collections once more.
 
