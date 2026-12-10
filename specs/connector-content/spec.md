@@ -9,6 +9,7 @@ The `vector-mcp` server serves its packaged skills, prompts and ontology to any 
 ## Delivery mapping
 
 Component: vector-mcp connector
+Part: conn.data.vector-mcp — vector-mcp
 
 Code: ../../vector_mcp/__init__.py
 

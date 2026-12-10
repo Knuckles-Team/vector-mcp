@@ -24,6 +24,7 @@ Non-goals: Collection lifecycle (create_collection), document metadata ingestion
 ## Delivery mapping
 
 Component: vector-mcp connector
+Part: conn.data.vector-mcp — vector-mcp
 
 Code: ../../vector_mcp/__init__.py
 
