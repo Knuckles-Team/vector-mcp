@@ -44,6 +44,16 @@ No unknowns. Every row names its code and test; the caller chain of each row was
 
 ## Phase 1: Design
 
+### Design answers
+
+- **Owner.** The `vector_mcp` package: `vector_mcp/vector_api.py` builds each backend, `vector_mcp/vectordb/` holds the providers and `vector_mcp/backend_policy.py` names the served set.
+- **Cohesion.** Every provider implements one protocol (`vector_mcp/vectordb/base.py`) and is built only by the factory, so a row extends a provider and adds no second path.
+- **Dependency direction.** The served tools call `VectorAPI`, which calls the factory, which builds a provider. Providers use the SDK for TLS, egress policy and embeddings and never call upward.
+- **Interface depth.** The served `vector_*` tools. A provider exposes collections, documents and the two searches, and nothing else.
+- **Special cases.** None per backend in the tools. A refusal is a typed code such as `document_ids_required`, never a swallowed error.
+- **State.** Documents and collections live in the selected store; the connector keeps none.
+- **Environment.** Connection settings and secret references named in `docs/configuration.md`; each service backend needs verified TLS and its credential.
+
 ### Summary
 
 This plan states how `vector-mcp` delivers the rows of `VECTOR`. The live caller is the `vector-mcp` console script. The owner is the `vector_mcp` package. The rows reuse the `scion-sdk` helpers and add no second authority. The plan changes no runtime code.
