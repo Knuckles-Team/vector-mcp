@@ -44,7 +44,7 @@ def test_qdrant_constructor_forces_https_and_shared_tls(monkeypatch) -> None:
     embedder = _embedder()
     monkeypatch.setattr(qdrant, "QdrantClient", constructor)
     transport_factory = MagicMock(return_value=transport)
-    monkeypatch.setattr(qdrant, "pinned_egress_transport", transport_factory)
+    monkeypatch.setattr(qdrant, "_pinned_transport", transport_factory)
 
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
@@ -65,7 +65,6 @@ def test_qdrant_constructor_forces_https_and_shared_tls(monkeypatch) -> None:
     transport_factory.assert_called_once_with(
         verify="shared-context",
         allowed_private_hosts=["vector.example.invalid"],
-        allow_loopback=False,
     )
     assert database._dimension() == database._dimension() == 3
     embedder.get_query_embedding.assert_called_once_with("vector dimension probe")
@@ -101,7 +100,7 @@ def test_qdrant_lexical_query_is_server_filtered(monkeypatch) -> None:
     client = MagicMock()
     client.scroll.return_value = ([], None)
     monkeypatch.setattr(qdrant, "QdrantClient", MagicMock(return_value=client))
-    monkeypatch.setattr(qdrant, "pinned_egress_transport", MagicMock())
+    monkeypatch.setattr(qdrant, "_pinned_transport", MagicMock())
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
         port=6333,
@@ -121,7 +120,7 @@ def test_qdrant_ingestion_batches_existence_and_upsert(monkeypatch) -> None:
     client = MagicMock()
     client.retrieve.return_value = []
     monkeypatch.setattr(qdrant, "QdrantClient", MagicMock(return_value=client))
-    monkeypatch.setattr(qdrant, "pinned_egress_transport", MagicMock())
+    monkeypatch.setattr(qdrant, "_pinned_transport", MagicMock())
     database = qdrant.QdrantVectorDB(
         host="vector.example.invalid",
         port=6333,
@@ -309,3 +308,19 @@ def test_native_ingestion_batches_existence_and_embeddings() -> None:
     embedder.get_text_embedding_batch.assert_called_once_with(["first", "second"])
     assert client.txn.add_embedding.call_count == 2
     client.txn.commit.assert_called_once_with("transaction")
+
+
+def test_qdrant_pinned_transport_refuses_loopback_and_unlisted_private_hosts() -> None:
+    import ssl
+
+    import httpx
+    from scion_sdk.http.egress import PinnedEgressViolation
+
+    from vector_mcp.vectordb import qdrant
+
+    transport = qdrant._pinned_transport(
+        verify=ssl.create_default_context(), allowed_private_hosts=["10.1.2.3"]
+    )
+    for url in ("https://127.0.0.1:6333/", "https://10.9.9.9:6333/"):
+        with pytest.raises(PinnedEgressViolation):
+            transport.handle_request(httpx.Request("GET", url))

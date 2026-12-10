@@ -57,7 +57,7 @@ def test_index_schema_matches_embedding_dimension(monkeypatch) -> None:
     client = MagicMock()
     client.collection_exists.return_value = False
     monkeypatch.setattr(qdrant, "QdrantClient", MagicMock(return_value=client))
-    monkeypatch.setattr(qdrant, "pinned_egress_transport", MagicMock())
+    monkeypatch.setattr(qdrant, "_pinned_transport", MagicMock())
     for dimension in (3, 8):
         client.create_collection.reset_mock()
         database = qdrant.QdrantVectorDB(

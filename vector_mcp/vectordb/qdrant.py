@@ -7,8 +7,9 @@ import uuid
 from functools import cached_property
 from typing import Any
 
+import httpx
 from scion_sdk.embeddings import create_embedding_model
-from scion_sdk.http.egress import pinned_egress_transport
+from scion_sdk.http.egress import DnsPinnedEgressTransport
 from scion_sdk.tls.profile import ResolvedTLSProfile
 
 from vector_mcp.vectordb.base import (
@@ -33,6 +34,17 @@ def _url(host: str, port: int) -> str:
         return f"https://{host}:{port}"
     rendered = f"[{parsed}]" if parsed.version == 6 else str(parsed)
     return f"https://{rendered}:{port}"
+
+
+def _pinned_transport(
+    *, verify: Any, allowed_private_hosts: Any
+) -> DnsPinnedEgressTransport:
+    """A transport that resolves once, refuses loopback and unlisted private hosts."""
+    return DnsPinnedEgressTransport(
+        httpx.HTTPTransport(verify=verify),
+        allowed_private_hosts=allowed_private_hosts,
+        allow_loopback=False,
+    )
 
 
 def _point_id(identifier: ItemID) -> str:
@@ -71,10 +83,8 @@ class QdrantVectorDB(VectorDB):
         httpx_options.pop("trust_env", None)
         if httpx_options.pop("proxy", None) is not None:
             raise ValueError("qdrant_proxy_unsupported")
-        transport = pinned_egress_transport(
-            verify=verify,
-            allowed_private_hosts=allowed_private_hosts,
-            allow_loopback=False,
+        transport = _pinned_transport(
+            verify=verify, allowed_private_hosts=allowed_private_hosts
         )
         self.client = QdrantClient(
             url=_url(host, int(port)),

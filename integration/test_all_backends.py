@@ -6,60 +6,22 @@ Tests the VectorDB protocol implementation across:
 - PostgreSQL/PGVector
 - MongoDB
 - Qdrant
-- Couchbase
 
-The dedicated CI job starts the backends from docker/compose.test.yml and runs
-this directory; a backend that is unreachable fails the run.
+Each service backend is built through its production constructor: verified TLS
+against a throwaway CA, credentials and an API key, over the service network
+(see ``conftest.py``). The dedicated CI job starts the stack from
+docker/compose.test.yml and runs this directory; an unreachable backend fails.
 
-Usage:
-1. Start test databases: podman-compose -f docker/compose.test.yml up -d
-2. Run tests: pytest integration -v
-3. Stop databases: podman-compose -f docker/compose.test.yml down
-
-Individual backends can be tested by running specific markers:
-    pytest tests/test_all_backends.py -m chromadb -v
-    pytest tests/test_all_backends.py -m postgres -v
-    pytest tests/test_all_backends.py -m mongodb -v
-    pytest tests/test_all_backends.py -m qdrant -v
-    pytest tests/test_all_backends.py -m couchbase -v
+Individual backends can be selected with markers, for example
+``pytest integration -m qdrant -v``.
 """
 
-import os
 import tempfile
 
 import pytest
-from llama_index.core.embeddings import BaseEmbedding
 
 from vector_mcp.vectordb.base import Document
 from vector_mcp.vectordb.chromadb import ChromaVectorDB
-from vector_mcp.vectordb.couchbase import CouchbaseVectorDB
-from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
-from vector_mcp.vectordb.postgres import PostgreSQL
-from vector_mcp.vectordb.qdrant import QdrantVectorDB
-
-
-class MockEmbedding(BaseEmbedding):
-    """Mock embedding model for testing purposes."""
-
-    def __init__(self):
-        super().__init__(embed_batch_size=10)
-
-    def _get_query_embedding(self, query: str) -> list[float]:
-        # Return a simple hash-based embedding for consistent results
-        return [float(hash(query + str(i)) % 100) / 100.0 for i in range(768)]
-
-    def _get_text_embedding(self, text: str) -> list[float]:
-        return self._get_query_embedding(text)
-
-    def _get_text_embeddings(self, texts: list[str]) -> list[list[float]]:
-        return [self._get_text_embedding(text) for text in texts]
-
-    async def _aget_query_embedding(self, query: str) -> list[float]:
-        return self._get_query_embedding(query)
-
-    async def _aget_text_embedding(self, text: str) -> list[float]:
-        return self._get_text_embedding(text)
-
 
 # Sample test data
 SAMPLE_DOCS = [
@@ -100,102 +62,18 @@ SAMPLE_DOCS = [
 
 
 @pytest.fixture(scope="session")
-def chromadb_db():
+def chromadb_db(embed_model):
     """Create ChromaDB instance for testing."""
     try:
         with tempfile.TemporaryDirectory() as tmpdir:
             db = ChromaVectorDB(
                 path=tmpdir,
                 collection_name="test_collection",
-                embed_model=MockEmbedding(),
+                embed_model=embed_model,
             )
             yield db
     except ImportError:
         raise
-    except Exception:
-        raise
-
-
-@pytest.fixture(scope="session")
-def postgres_db():
-    """Create PostgreSQL instance for testing."""
-    connection_string = os.getenv(
-        "TEST_POSTGRES_CONNECTION_STRING",
-        "postgresql://postgres:password@localhost:5432/vectordb",
-    )
-    try:
-        db = PostgreSQL(
-            connection_string=connection_string,
-            collection_name="test_collection",
-            embed_model=MockEmbedding(),
-        )
-        # Test connection
-        db.create_collection("test_connection", overwrite=True)
-        db.delete_collection("test_connection")
-        yield db
-    except ImportError:
-        raise
-    except Exception:
-        raise
-
-
-@pytest.fixture(scope="session")
-def mongodb_db():
-    """Create MongoDB instance for testing."""
-    try:
-        db = MongoDBAtlasVectorDB(
-            host=os.getenv("TEST_MONGODB_HOST", "localhost"),
-            port=int(os.getenv("TEST_MONGODB_PORT", "27017")),
-            dbname=os.getenv("TEST_MONGODB_DB", "vectordb"),
-            username=None,  # No authentication for testing
-            password=None,  # No authentication for testing
-            collection_name="test_collection",
-            embed_model=MockEmbedding(),
-        )
-        # Test connection
-        db.mongo_client.admin.command("ping")
-        yield db
-    except ImportError:
-        raise
-    except Exception:
-        raise
-
-
-@pytest.fixture(scope="session")
-def qdrant_db():
-    """Create Qdrant instance for testing."""
-    try:
-        db = QdrantVectorDB(
-            location=os.getenv("TEST_QDRANT_LOCATION", "http://localhost:6333"),
-            collection_name="test_collection",
-            embed_model=MockEmbedding(),
-        )
-        # Test connection
-        db.client.get_collections()
-        yield db
-    except ImportError:
-        raise
-    except Exception:
-        raise
-
-
-@pytest.fixture(scope="session")
-def couchbase_db():
-    """Create Couchbase instance for testing."""
-    try:
-        db = CouchbaseVectorDB(
-            connection_string=os.getenv(
-                "TEST_COUCHBASE_CONNECTION", "couchbase://localhost"
-            ),
-            username=os.getenv("TEST_COUCHBASE_USER", "Administrator"),
-            password=os.getenv("TEST_COUCHBASE_PASSWORD", "password"),
-            dbname=os.getenv("TEST_COUCHBASE_DB", "vector_db"),
-            collection_name="test_collection",
-            embed_model=MockEmbedding(),
-        )
-        # The new implementation handles connection failures gracefully
-        # by falling back to REST API, so we don't need to test cluster.ping()
-        yield db
     except Exception:
         raise
 
@@ -209,10 +87,6 @@ def couchbase_db():
         pytest.param("postgres", marks=pytest.mark.postgres),
         pytest.param("mongodb", marks=pytest.mark.mongodb),
         pytest.param("qdrant", marks=pytest.mark.qdrant),
-        pytest.param(
-            "couchbase",
-            marks=pytest.mark.couchbase,
-        ),
     ],
 )
 def vector_db(request):
@@ -223,9 +97,7 @@ def vector_db(request):
 # Test collection management
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_create_collection(db_name, request):
     """Test creating a new collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -246,9 +118,7 @@ def test_create_collection(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_get_collections(db_name, request):
     """Test listing all collections."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -268,9 +138,7 @@ def test_get_collections(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_delete_collection(db_name, request):
     """Test deleting a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -297,9 +165,7 @@ def test_delete_collection(db_name, request):
 # Test document operations
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_insert_documents(db_name, request):
     """Test inserting documents into a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -326,9 +192,7 @@ def test_insert_documents(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_get_documents_by_ids(db_name, request):
     """Test retrieving documents by their IDs."""
 
@@ -345,9 +209,13 @@ def test_get_documents_by_ids(db_name, request):
         assert len(docs) == len(doc_ids)
         assert all(doc["id"] in doc_ids for doc in docs)
 
-        # Get all documents
-        all_docs = db.get_documents_by_ids(collection_name=collection_name)
-        assert len(all_docs) == len(SAMPLE_DOCS)
+        # The service backends bound every read: an unbounded read is refused.
+        if db_name == "chromadb":
+            all_docs = db.get_documents_by_ids(collection_name=collection_name)
+            assert len(all_docs) == len(SAMPLE_DOCS)
+        else:
+            with pytest.raises(ValueError, match="document_ids_required"):
+                db.get_documents_by_ids(collection_name=collection_name)
 
         # Cleanup
         db.delete_collection(collection_name)
@@ -355,9 +223,7 @@ def test_get_documents_by_ids(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_update_documents(db_name, request):
     """Test updating documents in a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -390,9 +256,7 @@ def test_update_documents(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_delete_documents(db_name, request):
     """Test deleting documents from a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -438,9 +302,7 @@ def test_delete_documents(db_name, request):
 # Test search operations
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_semantic_search(db_name, request):
     """Test semantic search functionality."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -474,9 +336,7 @@ def test_semantic_search(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_lexical_search(db_name, request):
     """Test lexical/keyword search functionality."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -502,9 +362,7 @@ def test_lexical_search(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_distance_threshold(db_name, request):
     """Test semantic search with distance threshold."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -537,9 +395,7 @@ def test_distance_threshold(db_name, request):
 # Test edge cases
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_empty_collection(db_name, request):
     """Test operations on an empty collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -558,7 +414,7 @@ def test_empty_collection(db_name, request):
         assert len(results[0]) == 0
 
         # Get documents from empty collection
-        docs = db.get_documents_by_ids(collection_name=collection_name)
+        docs = db.get_documents_by_ids(ids=["doc1"], collection_name=collection_name)
         assert len(docs) == 0
 
         # Cleanup
@@ -567,9 +423,7 @@ def test_empty_collection(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_nonexistent_document(db_name, request):
     """Test retrieving a non-existent document."""
 
@@ -593,9 +447,7 @@ def test_nonexistent_document(db_name, request):
         raise
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_metadata_preservation(db_name, request):
     """Test that metadata is preserved during insert and retrieval."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -628,9 +480,7 @@ def test_metadata_preservation(db_name, request):
 # Test protocol compliance
 
 
-@pytest.mark.parametrize(
-    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
-)
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_vectordb_protocol_compliance(db_name, request):
     """Test that each backend implements the VectorDB protocol."""
     db = request.getfixturevalue(f"{db_name}_db")

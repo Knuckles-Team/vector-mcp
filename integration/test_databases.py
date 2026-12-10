@@ -1,9 +1,8 @@
-import pytest
+"""Smoke tests that drive each service backend through its production constructor."""
 
-from vector_mcp.vectordb.couchbase import CouchbaseVectorDB
-from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
-from vector_mcp.vectordb.postgres import PostgreSQL
-from vector_mcp.vectordb.qdrant import QdrantVectorDB
+import time
+
+import pytest
 
 
 @pytest.fixture
@@ -14,112 +13,23 @@ def sample_docs():
     ]
 
 
-@pytest.fixture
-def pgvector_db():
-    try:
-        db = PostgreSQL(
-            connection_string="postgresql://postgres:password@localhost:5432/vectordb",
-            collection_name="test_collection",
-        )
-        return db
-    except Exception:
-        raise
-
-
-def test_pgvector_integration(pgvector_db, sample_docs):
-
-    try:
-        pgvector_db.create_collection("test_col_int", overwrite=True)
-        pgvector_db.insert_documents(sample_docs)
-        results = pgvector_db.semantic_search(["Test"])
-        assert len(results) > 0
-    except Exception as e:
-        if "connection" in str(e).lower() or "timeout" in str(e).lower():
-            raise
-        else:
-            import psycopg
-
-            if isinstance(e, psycopg.OperationalError):
-                raise
-            raise e
-
-
-@pytest.fixture
-def mongo_db():
-    try:
-        db = MongoDBAtlasVectorDB(
-            host="localhost",
-            port=27017,
-            dbname="vectordb",
-            username="mongo",
-            password="password",
-            collection_name="test_col_mongo",
-        )
-        return db
-    except Exception:
-        raise
-
-
-def test_mongodb_integration(mongo_db, sample_docs):
-    try:
-        mongo_db.mongo_client.admin.command("ping")
-    except Exception:
-        raise
-
-    mongo_db.create_collection("test_col_mongo", overwrite=True)
-    mongo_db.insert_documents(sample_docs)
-    count = mongo_db.get_collection("test_col_mongo").count_documents({})
-    assert count == 2
-
-
-@pytest.fixture
-def qdrant_db():
-    try:
-        db = QdrantVectorDB(
-            location="http://localhost:6333",
-            collection_name="test_col_qdrant",
-        )
-        return db
-    except Exception:
-        raise
-
-
-def test_qdrant_integration(qdrant_db, sample_docs):
-    try:
-        qdrant_db.client.get_collections()
-    except Exception:
-        raise
-
-    qdrant_db.create_collection("test_col_qdrant", overwrite=True)
-    qdrant_db.insert_documents(sample_docs)
-
-    import time
-
-    time.sleep(1)
-
-    results = qdrant_db.semantic_search(["Test"])
+def test_pgvector_integration(postgres_db, sample_docs):
+    postgres_db.create_collection("test_col_int", overwrite=True)
+    postgres_db.insert_documents(sample_docs, collection_name="test_col_int")
+    results = postgres_db.semantic_search(["Test"], collection_name="test_col_int")
     assert len(results) > 0
 
 
-@pytest.fixture
-def couchbase_db():
-    try:
-        db = CouchbaseVectorDB(
-            connection_string="couchbase://localhost",
-            username="Administrator",
-            password="password",
-            dbname="vector_db",
-            collection_name="test_col_cb",
-        )
-        return db
-    except Exception:
-        raise
+def test_mongodb_integration(mongodb_db, sample_docs):
+    mongodb_db.create_collection("test_col_mongo", overwrite=True)
+    mongodb_db.insert_documents(sample_docs, collection_name="test_col_mongo")
+    count = mongodb_db.get_collection("test_col_mongo").count_documents({})
+    assert count == 2
 
 
-def test_couchbase_integration(couchbase_db, sample_docs):
-    try:
-        couchbase_db.cluster.ping()
-    except Exception:
-        raise
-
-    couchbase_db.insert_documents(sample_docs, collection_name="test_col_cb")
+def test_qdrant_integration(qdrant_db, sample_docs):
+    qdrant_db.create_collection("test_col_qdrant", overwrite=True)
+    qdrant_db.insert_documents(sample_docs, collection_name="test_col_qdrant")
+    time.sleep(1)
+    results = qdrant_db.semantic_search(["Test"], collection_name="test_col_qdrant")
+    assert len(results) > 0
