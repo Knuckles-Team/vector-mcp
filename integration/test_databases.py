@@ -22,8 +22,8 @@ def pgvector_db():
             collection_name="test_collection",
         )
         return db
-    except Exception as e:
-        pytest.skip(f"PGVector not available: {e}")
+    except Exception:
+        raise
 
 
 def test_pgvector_integration(pgvector_db, sample_docs):
@@ -35,12 +35,12 @@ def test_pgvector_integration(pgvector_db, sample_docs):
         assert len(results) > 0
     except Exception as e:
         if "connection" in str(e).lower() or "timeout" in str(e).lower():
-            pytest.skip(f"PGVector connection failed during op: {e}")
+            raise
         else:
             import psycopg
 
             if isinstance(e, psycopg.OperationalError):
-                pytest.skip("PGVector connection refused")
+                raise
             raise e
 
 
@@ -56,15 +56,15 @@ def mongo_db():
             collection_name="test_col_mongo",
         )
         return db
-    except Exception as e:
-        pytest.skip(f"MongoDB not available: {e}")
+    except Exception:
+        raise
 
 
 def test_mongodb_integration(mongo_db, sample_docs):
     try:
         mongo_db.mongo_client.admin.command("ping")
-    except Exception as e:
-        pytest.skip(f"MongoDB connection failed: {e}")
+    except Exception:
+        raise
 
     mongo_db.create_collection("test_col_mongo", overwrite=True)
     mongo_db.insert_documents(sample_docs)
@@ -80,15 +80,15 @@ def qdrant_db():
             collection_name="test_col_qdrant",
         )
         return db
-    except Exception as e:
-        pytest.skip(f"Qdrant not available: {e}")
+    except Exception:
+        raise
 
 
 def test_qdrant_integration(qdrant_db, sample_docs):
     try:
         qdrant_db.client.get_collections()
-    except Exception as e:
-        pytest.skip(f"Qdrant connection failed: {e}")
+    except Exception:
+        raise
 
     qdrant_db.create_collection("test_col_qdrant", overwrite=True)
     qdrant_db.insert_documents(sample_docs)
@@ -112,14 +112,14 @@ def couchbase_db():
             collection_name="test_col_cb",
         )
         return db
-    except Exception as e:
-        pytest.skip(f"Couchbase connection init failed: {e}")
+    except Exception:
+        raise
 
 
 def test_couchbase_integration(couchbase_db, sample_docs):
     try:
         couchbase_db.cluster.ping()
-    except Exception as e:
-        pytest.skip(f"Couchbase ping failed: {e}")
+    except Exception:
+        raise
 
     couchbase_db.insert_documents(sample_docs, collection_name="test_col_cb")

@@ -8,12 +8,13 @@ Tests the VectorDB protocol implementation across:
 - Qdrant
 - Couchbase
 
+The dedicated CI job starts the backends from docker/compose.test.yml and runs
+this directory; a backend that is unreachable fails the run.
+
 Usage:
 1. Start test databases: podman-compose -f docker/compose.test.yml up -d
-2. Connection settings default to that compose file (see
-   tests/test-connections.env.example to override any of them).
-3. Run tests: pytest tests/test_all_backends.py -v
-4. Stop databases: podman-compose -f docker/compose.test.yml down
+2. Run tests: pytest integration -v
+3. Stop databases: podman-compose -f docker/compose.test.yml down
 
 Individual backends can be tested by running specific markers:
     pytest tests/test_all_backends.py -m chromadb -v
@@ -31,16 +32,10 @@ from llama_index.core.embeddings import BaseEmbedding
 
 from vector_mcp.vectordb.base import Document
 from vector_mcp.vectordb.chromadb import ChromaVectorDB
+from vector_mcp.vectordb.couchbase import CouchbaseVectorDB
 from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
 from vector_mcp.vectordb.postgres import PostgreSQL
 from vector_mcp.vectordb.qdrant import QdrantVectorDB
-
-try:
-    from vector_mcp.vectordb.couchbase import CouchbaseVectorDB
-
-    COUCHBASE_AVAILABLE = True
-except ImportError:
-    COUCHBASE_AVAILABLE = False
 
 
 class MockEmbedding(BaseEmbedding):
@@ -115,10 +110,10 @@ def chromadb_db():
                 embed_model=MockEmbedding(),
             )
             yield db
-    except ImportError as e:
-        pytest.skip(f"ChromaDB not available: {e}")
-    except Exception as e:
-        pytest.skip(f"ChromaDB setup failed: {e}")
+    except ImportError:
+        raise
+    except Exception:
+        raise
 
 
 @pytest.fixture(scope="session")
@@ -138,10 +133,10 @@ def postgres_db():
         db.create_collection("test_connection", overwrite=True)
         db.delete_collection("test_connection")
         yield db
-    except ImportError as e:
-        pytest.skip(f"PostgreSQL dependencies not available: {e}")
-    except Exception as e:
-        pytest.skip(f"PostgreSQL connection failed: {e}")
+    except ImportError:
+        raise
+    except Exception:
+        raise
 
 
 @pytest.fixture(scope="session")
@@ -160,10 +155,10 @@ def mongodb_db():
         # Test connection
         db.mongo_client.admin.command("ping")
         yield db
-    except ImportError as e:
-        pytest.skip(f"MongoDB dependencies not available: {e}")
-    except Exception as e:
-        pytest.skip(f"MongoDB connection failed: {e}")
+    except ImportError:
+        raise
+    except Exception:
+        raise
 
 
 @pytest.fixture(scope="session")
@@ -178,17 +173,15 @@ def qdrant_db():
         # Test connection
         db.client.get_collections()
         yield db
-    except ImportError as e:
-        pytest.skip(f"Qdrant dependencies not available: {e}")
-    except Exception as e:
-        pytest.skip(f"Qdrant connection failed: {e}")
+    except ImportError:
+        raise
+    except Exception:
+        raise
 
 
 @pytest.fixture(scope="session")
 def couchbase_db():
     """Create Couchbase instance for testing."""
-    if not COUCHBASE_AVAILABLE:
-        pytest.skip("Couchbase dependencies not available")
     try:
         db = CouchbaseVectorDB(
             connection_string=os.getenv(
@@ -203,8 +196,8 @@ def couchbase_db():
         # The new implementation handles connection failures gracefully
         # by falling back to REST API, so we don't need to test cluster.ping()
         yield db
-    except Exception as e:
-        pytest.skip(f"Couchbase connection failed: {e}")
+    except Exception:
+        raise
 
 
 # Parametrized fixtures for running tests across all backends
@@ -218,12 +211,7 @@ def couchbase_db():
         pytest.param("qdrant", marks=pytest.mark.qdrant),
         pytest.param(
             "couchbase",
-            marks=[
-                pytest.mark.couchbase,
-                pytest.mark.skipif(
-                    not COUCHBASE_AVAILABLE, reason="Couchbase not available"
-                ),
-            ],
+            marks=pytest.mark.couchbase,
         ),
     ],
 )
@@ -254,8 +242,8 @@ def test_create_collection(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Collection creation failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -276,8 +264,8 @@ def test_get_collections(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Get collections failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -302,8 +290,8 @@ def test_delete_collection(db_name, request):
         except Exception:
             # Expected for some databases
             pass
-    except Exception as e:
-        pytest.skip(f"Delete collection failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 # Test document operations
@@ -334,8 +322,8 @@ def test_insert_documents(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Insert documents failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -363,8 +351,8 @@ def test_get_documents_by_ids(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Get documents by IDs failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -398,8 +386,8 @@ def test_update_documents(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Update documents failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -443,8 +431,8 @@ def test_delete_documents(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Delete documents failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 # Test search operations
@@ -482,8 +470,8 @@ def test_semantic_search(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Semantic search failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -510,8 +498,8 @@ def test_lexical_search(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Lexical search failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -542,8 +530,8 @@ def test_distance_threshold(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Distance threshold test failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 # Test edge cases
@@ -575,8 +563,8 @@ def test_empty_collection(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Empty collection test failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -601,8 +589,8 @@ def test_nonexistent_document(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Non-existent document test failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 @pytest.mark.parametrize(
@@ -633,8 +621,8 @@ def test_metadata_preservation(db_name, request):
 
         # Cleanup
         db.delete_collection(collection_name)
-    except Exception as e:
-        pytest.skip(f"Metadata preservation test failed for {db_name}: {e}")
+    except Exception:
+        raise
 
 
 # Test protocol compliance

@@ -1,0 +1,63 @@
+name: Backends
+
+# Every vector backend runs as a service container from docker/compose.test.yml
+# (ChromaDB is embedded and needs none). A backend that cannot be reached fails
+# the run; nothing here skips.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backends-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backends:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: '0.11.7'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Start the backends
+        run: |
+          docker compose -f docker/compose.test.yml up -d --wait --wait-timeout 240 postgres qdrant mongodb couchbase
+      - name: Initialise the Couchbase cluster
+        run: |
+          set -a
+          . docker/test-db.env
+          set +a
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:8091/ui/index.html > /dev/null && break
+            sleep 2
+          done
+          docker exec vector-test-couchbase couchbase-cli cluster-init \
+            --cluster localhost --cluster-username "$COUCHBASE_ADMINISTRATOR_USERNAME" \
+            --cluster-password "$COUCHBASE_ADMINISTRATOR_PASSWORD" \
+            --services data,index,query,fts --cluster-ramsize 512 --cluster-index-ramsize 256 --cluster-fts-ramsize 256
+          docker exec vector-test-couchbase couchbase-cli bucket-create \
+            --cluster localhost --username "$COUCHBASE_ADMINISTRATOR_USERNAME" \
+            --password "$COUCHBASE_ADMINISTRATOR_PASSWORD" \
+            --bucket "$COUCHBASE_BUCKET" --bucket-type couchbase --bucket-ramsize "$COUCHBASE_BUCKET_RAMSIZE"
+      - name: Sync test environment
+        run: uv sync --extra test --extra all
+      - name: Backend tests
+        run: uv run pytest integration -q --tb=short -p no:cacheprovider
+      - name: Stop the backends
+        if: always()
+        run: docker compose -f docker/compose.test.yml down -v
