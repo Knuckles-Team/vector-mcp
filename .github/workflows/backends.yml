@@ -37,6 +37,13 @@ jobs:
       - name: Start the backends
         run: |
           docker compose -f docker/compose.test.yml up -d --wait --wait-timeout 240 postgres qdrant mongodb couchbase
+      - name: Wait for Qdrant
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:6333/readyz > /dev/null && exit 0
+            sleep 2
+          done
+          exit 1
       - name: Initialise the Couchbase cluster
         run: |
           set -a
