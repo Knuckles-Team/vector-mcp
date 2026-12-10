@@ -16,12 +16,9 @@ Individual backends can be selected with markers, for example
 ``pytest integration -m qdrant -v``.
 """
 
-import tempfile
-
 import pytest
 
 from vector_mcp.vectordb.base import Document
-from vector_mcp.vectordb.chromadb import ChromaVectorDB
 
 # Sample test data
 SAMPLE_DOCS = [
@@ -59,23 +56,6 @@ SAMPLE_DOCS = [
 
 
 # Fixtures for each database backend
-
-
-@pytest.fixture(scope="session")
-def chromadb_db(embed_model):
-    """Create ChromaDB instance for testing."""
-    try:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            db = ChromaVectorDB(
-                path=tmpdir,
-                collection_name="test_collection",
-                embed_model=embed_model,
-            )
-            yield db
-    except ImportError:
-        raise
-    except Exception:
-        raise
 
 
 # Parametrized fixtures for running tests across all backends
@@ -206,12 +186,8 @@ def test_get_documents_by_ids(db_name, request):
         assert all(doc["id"] in doc_ids for doc in docs)
 
         # The service backends bound every read: an unbounded read is refused.
-        if db_name == "chromadb":
-            all_docs = db.get_documents_by_ids(collection_name=collection_name)
-            assert len(all_docs) == len(SAMPLE_DOCS)
-        else:
-            with pytest.raises(ValueError, match="document_ids_required"):
-                db.get_documents_by_ids(collection_name=collection_name)
+        with pytest.raises(ValueError, match="document_ids_required"):
+            db.get_documents_by_ids(collection_name=collection_name)
 
         # Cleanup
         db.delete_collection(collection_name)
@@ -248,7 +224,7 @@ def test_update_documents(db_name, request, search_indexed):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
 def test_delete_documents(db_name, request):
     """Test deleting documents from a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -268,15 +244,6 @@ def test_delete_documents(db_name, request):
     )
     assert {doc["id"] for doc in after} == {"doc3"}
     db.delete_collection(collection_name)
-
-
-def test_chromadb_delete_documents_accepts_ids(chromadb_db):
-    """ChromaDB is not a served backend; its delete only has to accept ids."""
-    collection_name = "test_delete_docs_chromadb"
-    chromadb_db.create_collection(collection_name, overwrite=True)
-    chromadb_db.insert_documents(SAMPLE_DOCS, collection_name=collection_name)
-    chromadb_db.delete_documents(ids=["doc1"], collection_name=collection_name)
-    chromadb_db.delete_collection(collection_name)
 
 
 @pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])

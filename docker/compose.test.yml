@@ -85,6 +85,28 @@ services:
       default:
         ipv4_address: 172.31.77.13
 
+  # ChromaDB's server has no authentication of its own: it listens on the
+  # internal address below and the gateway in front verifies the bearer token
+  # and terminates verified TLS. Clients dial the gateway.
+  chromadb-server:
+    image: docker.io/chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6  # chromadb/chroma 1.5.9, pinned for reproducible tests
+    container_name: vector-test-chromadb-server
+    networks:
+      default:
+        ipv4_address: 172.31.77.24
+
+  chromadb:
+    image: docker.io/library/nginx@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb  # nginx alpine, pinned for reproducible tests
+    container_name: vector-test-chromadb
+    depends_on:
+      - chromadb-server
+    volumes:
+      - ${BACKEND_PKI_DIR}:/pki:ro
+    command: ["nginx", "-c", "/pki/chromadb-gateway.conf", "-g", "daemon off;"]
+    networks:
+      default:
+        ipv4_address: 172.31.77.14
+
 networks:
   default:
     name: vector-test-network

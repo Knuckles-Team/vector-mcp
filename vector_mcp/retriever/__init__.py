@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .chromadb_retriever import ChromaDBRetriever
-    from .couchbase_retriever import CouchbaseRetriever
     from .llamaindex_retriever import LlamaIndexRetriever
     from .medulla_retriever import MedullaRetriever
     from .mongodb_retriever import MongoDBRetriever
@@ -20,7 +19,6 @@ __all__ = [
     "MongoDBRetriever",
     "RAGRetriever",
     "PGVectorRetriever",
-    "CouchbaseRetriever",
     "QdrantRetriever",
 ]
 
@@ -46,10 +44,6 @@ def __getattr__(name: str):
         from .postgres_retriever import PGVectorRetriever
 
         return PGVectorRetriever
-    elif name == "CouchbaseRetriever":
-        from .couchbase_retriever import CouchbaseRetriever
-
-        return CouchbaseRetriever
     elif name == "QdrantRetriever":
         from .qdrant_retriever import QdrantRetriever
 

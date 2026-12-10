@@ -2,7 +2,7 @@
 
 `vector-mcp` is a **client** of a vector database. ChromaDB runs entirely on the
 local filesystem and needs no external service; the other supported backends —
-**PostgreSQL/PGVector**, **Qdrant**, **MongoDB**, and **Couchbase** — connect to a
+**PostgreSQL/PGVector**, **Qdrant**, **MongoDB**, and **ChromaDB** — connect to a
 deployed database. This page provides Docker recipes for deploying one locally to
 serve as the target of the connector's `*_URL` / credential settings. For production
 topologies, follow each database's upstream documentation.
@@ -84,29 +84,34 @@ the Qdrant API key). Deploy the one the operator need:
       mongo_data:
     ```
 
-=== "Couchbase"
+=== "ChromaDB"
+
+    ChromaDB's server has no authentication of its own. Serve it on an internal address and
+    put a gateway in front that terminates TLS and requires the bearer token; vector-mcp
+    dials the gateway.
 
     ```yaml
-    # docker/couchbase.compose.yml
+    # docker/chromadb.compose.yml
     services:
-      couchbase:
-        image: docker.io/couchbase@sha256:c4254e37f5a5db3d13eb990d89862765db44b4f96b6283190c2e6c8a20d760d7  # couchbase, originally tagged `latest`
-        container_name: vector-couchbase
+      chromadb-server:
+        image: docker.io/chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6  # chromadb/chroma 1.5.9
         restart: unless-stopped
-        environment:
-          COUCHBASE_ADMINISTRATOR_USERNAME: Administrator
-          COUCHBASE_ADMINISTRATOR_PASSWORD: password
-          COUCHBASE_BUCKET: vector_db
-          COUCHBASE_BUCKET_RAMSIZE: 256
-        ports:
-          - "8091:8091"
-          - "8093:8093"
-          - "11210:11210"
         volumes:
-          - couchbase_data:/opt/couchbase/var
+          - chroma_data:/data
+
+      chromadb:
+        image: docker.io/library/nginx@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb  # nginx alpine
+        restart: unless-stopped
+        depends_on:
+          - chromadb-server
+        ports:
+          - "8000:8000"
+        volumes:
+          - ./chromadb-gateway.conf:/etc/nginx/nginx.conf:ro
+          - ./pki:/pki:ro
 
     volumes:
-      couchbase_data:
+      chroma_data:
     ```
 
 ```bash
@@ -131,8 +136,8 @@ export EMBEDDING_MODEL_ID=text-embedding-nomic-embed-text-v2-moe
 vector-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 ```
 
-ChromaDB requires no service — set `DATABASE_TYPE=chromadb` and a `DATABASE_PATH`
-on the local filesystem.
+For ChromaDB set `DATABASE_TYPE=chromadb`, `DB_HOST` and `DB_PORT=8000` for the gateway,
+`CHROMADB_API_KEY_REF` for the bearer token and `CHROMADB_TLS_PROFILE` for the gateway's CA.
 
 ## Combined deployment
 

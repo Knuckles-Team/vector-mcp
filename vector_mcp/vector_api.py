@@ -193,6 +193,19 @@ def _create_database(db_type: str, collection_name: str, embed_model: Any) -> Ve
             embed_model=embed_model,
             collection_name=collection_name,
         )
+    if db_type == "chromadb":
+        return VectorDBFactory.create_vector_database(
+            db_type,
+            host=_safe_host(_required_text("DB_HOST")),
+            port=_port(8000),
+            api_key=_required_secret("CHROMADB_API_KEY_REF"),
+            tls_profile=_tls("chromadb"),
+            allowed_private_hosts=_host_allowlist(
+                "CHROMADB_HTTP_ALLOWED_PRIVATE_HOSTS"
+            ),
+            embed_model=embed_model,
+            collection_name=collection_name,
+        )
     raise VectorConfigurationError("vector_backend_unsupported")
 
 

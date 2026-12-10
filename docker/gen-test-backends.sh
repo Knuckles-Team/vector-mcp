@@ -17,6 +17,7 @@ cd "$out"
 postgres_ip=172.31.77.11
 mongodb_ip=172.31.77.12
 qdrant_ip=172.31.77.13
+chromadb_ip=172.31.77.14
 
 openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj "/CN=vector-mcp throwaway test CA" \
   -keyout ca.key -out ca.pem -addext "basicConstraints=critical,CA:TRUE" \
@@ -35,6 +36,7 @@ issue() {
 issue postgres "$postgres_ip"
 issue mongodb "$mongodb_ip"
 issue qdrant "$qdrant_ip"
+issue chromadb "$chromadb_ip"
 cat mongodb.crt mongodb.key > mongodb.pem
 rm -f ca.key ca.srl
 # Throwaway keys on an ephemeral runner; the containers run as their own users.
@@ -52,5 +54,27 @@ secret() { openssl rand -hex 24; }
   echo "MONGO_INITDB_ROOT_PASSWORD=$(secret)"
   echo "QDRANT_HOST=$qdrant_ip"
   echo "QDRANT_API_KEY=$(secret)"
+  echo "CHROMADB_HOST=$chromadb_ip"
+  echo "CHROMADB_API_KEY=$(secret)"
 } > backends.env
 chmod 0600 backends.env
+
+# ChromaDB's server has no authentication, so it is served behind a TLS gateway
+# that requires the bearer token. This is the supported deployment shape.
+chroma_key="$(sed -n 's/^CHROMADB_API_KEY=//p' backends.env)"
+cat > chromadb-gateway.conf <<CONF
+events {}
+http {
+  server {
+    listen 8000 ssl;
+    ssl_certificate /pki/chromadb.crt;
+    ssl_certificate_key /pki/chromadb.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    location / {
+      if (\$http_authorization != "Bearer $chroma_key") { return 401; }
+      proxy_pass http://172.31.77.24:8000;
+    }
+  }
+}
+CONF
+chmod 0644 chromadb-gateway.conf

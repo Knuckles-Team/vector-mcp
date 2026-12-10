@@ -71,17 +71,15 @@ only when selected.
   unspecified (override with `DATABASE_TYPE`, alias `VECTOR_DB_TYPE`).
 - **PostgreSQL/PGVector**, **Qdrant**, **MongoDB**: secure opt-in providers, TLS-checked and
   secret-reference-only — the current, certified contract (`VectorDBFactory.PREDEFINED_VECTOR_DB`
-  and `backend_policy.ensure_backend_available` agree on exactly these four names, and both the
+  and `backend_policy.ensure_backend_available` agree on exactly these names, and both the
   factory and the MCP tool boundary reject any other `db_type`, including legacy spellings like
   `eg`/`medulla`).
-- **ChromaDB / Couchbase — removed from the supported contract.** `vector_mcp/vectordb/chromadb.py`
-  and `couchbase.py` remain in the tree (real, previously-shipped adapters) but are no longer wired
-  into `VectorDBFactory`, `vectordb.__init__`'s exports, or the packaged extras —
-  `db_type="chroma"|"couchbase"` raises `vector_database_type_unsupported` (see
-  `tests/test_protocol_compliance.py`, `tests/test_database_transport_security.py`). They can still
-  be imported directly (`from vector_mcp.vectordb.chromadb import ChromaVectorDB`) by a caller who
-  installs `chromadb`/`couchbase` + `llama-index` themselves, but that path is unsupported/untested
-  by the current contract.
+- **ChromaDB**: a served provider with the same contract: verified TLS from the shared profile,
+  a bearer token from a secret reference, the shared egress policy, typed refusals and bounded
+  reads. Its server has no authentication of its own, so it is served behind a TLS gateway that
+  requires the token. A local `path` opens an embedded store for single-process use.
+- **Couchbase** was removed: it is not a served backend. `db_type="couchbase"` raises
+  `vector_database_type_unsupported`.
 
 ### Implementation notes
 

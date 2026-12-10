@@ -85,6 +85,27 @@ def _qdrant_connection_status(status: dict) -> dict:
     return status
 
 
+def _chromadb_connection_status(status: dict) -> dict:
+    endpoint_configured = bool(setting("DB_HOST", None))
+    credential_configured = _credential_available("CHROMADB_API_KEY_REF")
+    tls_valid, tls_summary = _tls_status("CHROMADB")
+    _finalize_backend_status(
+        status,
+        endpoint_configured=endpoint_configured,
+        credentials_configured=credential_configured,
+        tls_valid=tls_valid,
+    )
+    status["connection"] = {
+        "endpoint_configured": endpoint_configured,
+        "credential_configured": credential_configured,
+        "private_host_allowlist_configured": bool(
+            setting("CHROMADB_HTTP_ALLOWED_PRIVATE_HOSTS", [])
+        ),
+        "tls": tls_summary,
+    }
+    return status
+
+
 def _mongodb_connection_status(status: dict) -> dict:
     uri_configured = _credential_available("MONGODB_URI_REF")
     endpoint_configured = bool(uri_configured)
@@ -126,6 +147,7 @@ def _postgres_connection_status(status: dict) -> dict:
 
 
 _BACKEND_CONNECTION_CHECKS = {
+    "chromadb": _chromadb_connection_status,
     "qdrant": _qdrant_connection_status,
     "mongodb": _mongodb_connection_status,
     "postgres": _postgres_connection_status,

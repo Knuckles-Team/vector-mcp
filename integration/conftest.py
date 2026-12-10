@@ -16,6 +16,7 @@ from llama_index.core.embeddings import BaseEmbedding
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
+from vector_mcp.vectordb.chromadb import ChromaVectorDB
 from vector_mcp.vectordb.mongodb import MongoDBAtlasVectorDB
 from vector_mcp.vectordb.postgres import PostgreSQL
 from vector_mcp.vectordb.qdrant import QdrantVectorDB
@@ -141,3 +142,18 @@ def search_indexed() -> Callable[..., list]:
         return results
 
     return search
+
+
+@pytest.fixture(scope="session")
+def chromadb_db(backends, tls_profile, embed_model):
+    db = ChromaVectorDB(
+        host=backends["CHROMADB_HOST"],
+        port=8000,
+        tls_profile=tls_profile,
+        api_key=backends["CHROMADB_API_KEY"],
+        allowed_private_hosts=[backends["CHROMADB_HOST"]],
+        collection_name="test_collection",
+        embed_model=embed_model,
+    )
+    db.get_collections()
+    return db

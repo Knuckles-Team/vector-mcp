@@ -301,6 +301,7 @@ class VectorDBFactory:
         "postgres",
         "mongodb",
         "qdrant",
+        "chromadb",
     ]
 
     @staticmethod
@@ -342,4 +343,8 @@ class VectorDBFactory:
             from .qdrant import QdrantVectorDB
 
             return QdrantVectorDB(**kwargs)
+        if db_type == "chromadb":
+            from .chromadb import ChromaVectorDB
+
+            return ChromaVectorDB(**kwargs)
         raise ValueError("vector_database_type_unsupported")

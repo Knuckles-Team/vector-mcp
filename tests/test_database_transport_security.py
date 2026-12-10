@@ -18,13 +18,15 @@ def _tls():
     )
 
 
-@pytest.mark.parametrize("name", ["medulla", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "name", ["medulla", "postgres", "mongodb", "qdrant", "chromadb"]
+)
 def test_only_current_backend_names_are_available(name: str) -> None:
     assert ensure_backend_available(name) == name
     assert backend_status(name)["available"] is True
 
 
-@pytest.mark.parametrize("removed", ["eg", "chroma", "chromadb", "couchbase"])
+@pytest.mark.parametrize("removed", ["eg", "chroma", "couchbase"])
 def test_removed_or_legacy_backend_names_are_rejected(removed: str) -> None:
     with pytest.raises(ValueError, match="vector_backend_unsupported"):
         ensure_backend_available(removed)
@@ -54,6 +56,36 @@ def test_qdrant_builder_uses_secret_ref_and_shared_tls(monkeypatch) -> None:
     )
 
     _create_database("qdrant", "docs", MagicMock())
+
+    kwargs = factory.call_args.kwargs
+    assert kwargs["host"] == "vector.example.invalid"
+    assert kwargs["api_key"] == "resolved"
+    assert kwargs["tls_profile"].verify_enabled is True
+
+
+def test_chromadb_builder_uses_secret_ref_and_shared_tls(monkeypatch) -> None:
+    values = {
+        "DB_HOST": "vector.example.invalid",
+        "DB_PORT": 8000,
+        "CHROMADB_API_KEY_REF": "secret://runtime/chromadb",
+    }
+    factory = MagicMock(return_value=MagicMock())
+    monkeypatch.setattr(
+        "vector_mcp.vector_api._configured",
+        lambda name, default=None: values.get(name, default),
+    )
+    monkeypatch.setattr(
+        "vector_mcp.vector_api.resolve_runtime_secret_reference",
+        lambda reference: (
+            "resolved" if reference == values["CHROMADB_API_KEY_REF"] else None
+        ),
+    )
+    monkeypatch.setattr("vector_mcp.vector_api._tls", lambda _service: _tls())
+    monkeypatch.setattr(
+        "vector_mcp.vector_api.VectorDBFactory.create_vector_database", factory
+    )
+
+    _create_database("chromadb", "docs", MagicMock())
 
     kwargs = factory.call_args.kwargs
     assert kwargs["host"] == "vector.example.invalid"

@@ -1,10 +1,11 @@
 name: Backends
 
-# Every production service backend (PostgreSQL, MongoDB, Qdrant) runs as a
+# Every production service backend (PostgreSQL, MongoDB, Qdrant, ChromaDB) runs as a
 # container from docker/compose.test.yml with verified TLS, certificates from a
 # throwaway CA generated at job start, per-run credentials and a Qdrant API key,
-# addressed on the service network (Qdrant refuses loopback). ChromaDB is
-# embedded and needs no service. A backend that cannot be reached fails the run;
+# addressed on the service network (Qdrant refuses loopback). ChromaDB, which has
+# no authentication of its own, sits behind a gateway that requires the token. A
+# backend that cannot be reached fails the run;
 # nothing here skips.
 
 on:
@@ -59,7 +60,7 @@ jobs:
       - name: Backend logs on failure
         if: failure()
         run: |
-          for name in postgres qdrant mongodb mongodb-server; do
+          for name in postgres qdrant mongodb mongodb-server chromadb chromadb-server; do
             echo "== $name"
             docker logs --tail 40 "vector-test-$name" 2>&1 || true
           done

@@ -12,6 +12,7 @@ def get_logger(name: str) -> logging.Logger:
 
 
 if TYPE_CHECKING:
+    from .chromadb import ChromaVectorDB
     from .medulla import MedullaVectorDB
     from .mongodb import MongoDBAtlasVectorDB
     from .postgres import PostgreSQL
@@ -22,6 +23,7 @@ __all__ = [
     "Document",
     "VectorDB",
     "MedullaVectorDB",
+    "ChromaVectorDB",
     "PostgreSQL",
     "QdrantVectorDB",
     "MongoDBAtlasVectorDB",
@@ -33,6 +35,10 @@ def __getattr__(name: str):
         from .medulla import MedullaVectorDB
 
         return MedullaVectorDB
+    elif name == "ChromaVectorDB":
+        from .chromadb import ChromaVectorDB
+
+        return ChromaVectorDB
     elif name == "PostgreSQL":
         from .postgres import PostgreSQL
 
