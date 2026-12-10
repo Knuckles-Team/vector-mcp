@@ -47,7 +47,7 @@ services:
       - ${BACKEND_PKI_DIR}:/pki:ro
     command: >-
       mongod --tlsMode requireTLS --tlsCertificateKeyFile /pki/mongodb.pem
-      --tlsCAFile /pki/ca.pem --bind_ip_all
+      --bind_ip_all
     networks:
       default:
         ipv4_address: 172.31.77.12
