@@ -7,6 +7,8 @@ nothing is mutated in the process environment.
 """
 
 import os
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -116,3 +118,26 @@ def qdrant_db(backends, tls_profile, embed_model):
     )
     db.client.get_collections()
     return db
+
+
+@pytest.fixture(scope="session")
+def search_indexed() -> Callable[..., list]:
+    """Search until the backend's index has caught up with the writes.
+
+    Atlas Search and Qdrant index asynchronously, so a search straight after an
+    insert can legitimately return nothing. The wait is a bounded number of
+    attempts; an index that never catches up still fails the caller's assertion.
+    """
+
+    def search(db, collection_name, query, *, attempts=60, pause=1.0, sleep=time.sleep):
+        results: list = []
+        for _ in range(attempts):
+            results = db.semantic_search(
+                queries=[query], collection_name=collection_name, n_results=5
+            )
+            if results and results[0]:
+                return results
+            sleep(pause)
+        return results
+
+    return search

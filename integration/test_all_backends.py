@@ -166,7 +166,7 @@ def test_delete_collection(db_name, request):
 
 
 @pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
-def test_insert_documents(db_name, request):
+def test_insert_documents(db_name, request, search_indexed):
     """Test inserting documents into a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
     collection_name = f"test_insert_{db_name}"
@@ -177,11 +177,7 @@ def test_insert_documents(db_name, request):
 
         # Verify documents were inserted using semantic search
         # Note: get_documents_by_ids may not work as expected due to LlamaIndex ID generation
-        results = db.semantic_search(
-            queries=["Python"],
-            collection_name=collection_name,
-            n_results=5,
-        )
+        results = search_indexed(db, collection_name, "Python")
         assert len(results) > 0 and len(results[0]) > 0, (
             "No documents found after insert"
         )
@@ -224,7 +220,7 @@ def test_get_documents_by_ids(db_name, request):
 
 
 @pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
-def test_update_documents(db_name, request):
+def test_update_documents(db_name, request, search_indexed):
     """Test updating documents in a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
     collection_name = f"test_update_{db_name}"
@@ -243,11 +239,7 @@ def test_update_documents(db_name, request):
         db.update_documents([updated_doc], collection_name=collection_name)
 
         # Verify update using semantic search
-        results = db.semantic_search(
-            queries=["Updated content"],
-            collection_name=collection_name,
-            n_results=5,
-        )
+        results = search_indexed(db, collection_name, "Updated content")
         assert len(results) > 0 and len(results[0]) > 0, "Updated document not found"
 
         # Cleanup
@@ -256,50 +248,35 @@ def test_update_documents(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize("db_name", ["postgres", "mongodb", "qdrant"])
 def test_delete_documents(db_name, request):
     """Test deleting documents from a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
     collection_name = f"test_delete_docs_{db_name}"
 
-    try:
-        db.create_collection(collection_name, overwrite=True)
-        db.insert_documents(SAMPLE_DOCS, collection_name=collection_name)
+    db.create_collection(collection_name, overwrite=True)
+    db.insert_documents(SAMPLE_DOCS, collection_name=collection_name)
+    before = db.get_documents_by_ids(
+        ids=["doc1", "doc2", "doc3"], collection_name=collection_name
+    )
+    assert {doc["id"] for doc in before} == {"doc1", "doc2", "doc3"}
 
-        # Get initial count
-        initial_results = db.semantic_search(
-            queries=["Python"],
-            collection_name=collection_name,
-            n_results=10,
-        )
-        len(initial_results[0]) if initial_results else 0
+    db.delete_documents(ids=["doc1", "doc2"], collection_name=collection_name)
 
-        # Delete documents (using LlamaIndex node IDs would be ideal, but we use original IDs)
-        # Note: This may not work as expected due to ID mismatch
-        try:
-            db.delete_documents(ids=["doc1", "doc2"], collection_name=collection_name)
-
-            # Verify deletion using semantic search
-            final_results = db.semantic_search(
-                queries=["Python"],
-                collection_name=collection_name,
-                n_results=10,
-            )
-            len(final_results[0]) if final_results else 0
-
-            # We expect the count to decrease, but due to ID mismatch it might not
-            # For now, we just verify the operation doesn't crash
-        except Exception:
-            # Delete might fail due to ID mismatch - that's expected
-            pass
-
-        # Cleanup
-        db.delete_collection(collection_name)
-    except Exception:
-        raise
+    after = db.get_documents_by_ids(
+        ids=["doc1", "doc2", "doc3"], collection_name=collection_name
+    )
+    assert {doc["id"] for doc in after} == {"doc3"}
+    db.delete_collection(collection_name)
 
 
-# Test search operations
+def test_chromadb_delete_documents_accepts_ids(chromadb_db):
+    """ChromaDB is not a served backend; its delete only has to accept ids."""
+    collection_name = "test_delete_docs_chromadb"
+    chromadb_db.create_collection(collection_name, overwrite=True)
+    chromadb_db.insert_documents(SAMPLE_DOCS, collection_name=collection_name)
+    chromadb_db.delete_documents(ids=["doc1"], collection_name=collection_name)
+    chromadb_db.delete_collection(collection_name)
 
 
 @pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
