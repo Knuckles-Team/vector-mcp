@@ -3,7 +3,6 @@
 Served live as ``connector://resources``. Regenerate by editing the declarations, not the tools.
 """
 
-# ruff: noqa: E501
 from __future__ import annotations
 
 from scion_sdk.ingest.live_declaration import source_meta

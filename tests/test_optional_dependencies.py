@@ -39,7 +39,7 @@ def test_optional_dependencies():
     try:
         # Mock missing optional dependencies
         for k in keys_to_restore:
-            sys.modules[k] = None  # type: ignore
+            sys.modules[k] = None
 
         # Unload vector_mcp modules so they are re-imported under mock conditions
         _unload_prefixed("vector_mcp", orig_vector_mcp)

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 rdflib = pytest.importorskip("rdflib")
-from rdflib.namespace import OWL, RDF, RDFS  # noqa: E402
+from rdflib.namespace import OWL, RDF, RDFS
 
 pytestmark = pytest.mark.spec("CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001")
 

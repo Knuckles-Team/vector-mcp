@@ -89,7 +89,7 @@ def test_content_and_nested_metadata_do_not_retain_host_paths() -> None:
 def test_api_rejects_unresolved_filesystem_strings() -> None:
     api = Api(embed_model=MagicMock())
     with pytest.raises(ValueError, match="resolved_document_input_required"):
-        api._load_documents(document_paths=["/untrusted/location"])  # type: ignore[list-item]
+        api._load_documents(document_paths=["/untrusted/location"])
 
 
 def test_inline_ingestion_is_total_bounded_and_content_deduplicated(
