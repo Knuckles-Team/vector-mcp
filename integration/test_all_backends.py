@@ -67,6 +67,7 @@ SAMPLE_DOCS = [
         pytest.param("postgres", marks=pytest.mark.postgres),
         pytest.param("mongodb", marks=pytest.mark.mongodb),
         pytest.param("qdrant", marks=pytest.mark.qdrant),
+        pytest.param("couchbase", marks=pytest.mark.couchbase),
     ],
 )
 def vector_db(request):
@@ -77,7 +78,9 @@ def vector_db(request):
 # Test collection management
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_create_collection(db_name, request):
     """Test creating a new collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -98,7 +101,9 @@ def test_create_collection(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_get_collections(db_name, request):
     """Test listing all collections."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -118,7 +123,9 @@ def test_get_collections(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_delete_collection(db_name, request):
     """Test deleting a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -145,7 +152,9 @@ def test_delete_collection(db_name, request):
 # Test document operations
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_insert_documents(db_name, request, search_indexed):
     """Test inserting documents into a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -168,7 +177,9 @@ def test_insert_documents(db_name, request, search_indexed):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_get_documents_by_ids(db_name, request):
     """Test retrieving documents by their IDs."""
 
@@ -195,7 +206,9 @@ def test_get_documents_by_ids(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_update_documents(db_name, request, search_indexed):
     """Test updating documents in a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -224,7 +237,9 @@ def test_update_documents(db_name, request, search_indexed):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_delete_documents(db_name, request):
     """Test deleting documents from a collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -246,7 +261,9 @@ def test_delete_documents(db_name, request):
     db.delete_collection(collection_name)
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_semantic_search(db_name, request):
     """Test semantic search functionality."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -280,7 +297,9 @@ def test_semantic_search(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_lexical_search(db_name, request):
     """Test lexical/keyword search functionality."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -306,7 +325,9 @@ def test_lexical_search(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_distance_threshold(db_name, request):
     """Test semantic search with distance threshold."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -339,7 +360,9 @@ def test_distance_threshold(db_name, request):
 # Test edge cases
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_empty_collection(db_name, request):
     """Test operations on an empty collection."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -367,7 +390,9 @@ def test_empty_collection(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_nonexistent_document(db_name, request):
     """Test retrieving a non-existent document."""
 
@@ -391,7 +416,9 @@ def test_nonexistent_document(db_name, request):
         raise
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_metadata_preservation(db_name, request):
     """Test that metadata is preserved during insert and retrieval."""
     db = request.getfixturevalue(f"{db_name}_db")
@@ -424,7 +451,9 @@ def test_metadata_preservation(db_name, request):
 # Test protocol compliance
 
 
-@pytest.mark.parametrize("db_name", ["chromadb", "postgres", "mongodb", "qdrant"])
+@pytest.mark.parametrize(
+    "db_name", ["chromadb", "postgres", "mongodb", "qdrant", "couchbase"]
+)
 def test_vectordb_protocol_compliance(db_name, request):
     """Test that each backend implements the VectorDB protocol."""
     db = request.getfixturevalue(f"{db_name}_db")

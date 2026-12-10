@@ -107,6 +107,32 @@ services:
       default:
         ipv4_address: 172.31.77.14
 
+  # Couchbase serves plaintext on its own ports at the internal address below;
+  # the gateway in front terminates verified TLS on the management and query
+  # ports. Clients dial the gateway. The cluster is initialised by the workflow.
+  couchbase-server:
+    image: docker.io/couchbase@sha256:c4254e37f5a5db3d13eb990d89862765db44b4f96b6283190c2e6c8a20d760d7  # couchbase, pinned for reproducible tests
+    container_name: vector-test-couchbase-server
+    ulimits:
+      nofile:
+        soft: 200000
+        hard: 200000
+    networks:
+      default:
+        ipv4_address: 172.31.77.25
+
+  couchbase:
+    image: docker.io/library/nginx@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb  # nginx alpine, pinned for reproducible tests
+    container_name: vector-test-couchbase
+    depends_on:
+      - couchbase-server
+    volumes:
+      - ${BACKEND_PKI_DIR}:/pki:ro
+    command: ["nginx", "-c", "/pki/couchbase-gateway.conf", "-g", "daemon off;"]
+    networks:
+      default:
+        ipv4_address: 172.31.77.15
+
 networks:
   default:
     name: vector-test-network

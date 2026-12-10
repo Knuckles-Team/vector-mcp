@@ -106,6 +106,30 @@ def _chromadb_connection_status(status: dict) -> dict:
     return status
 
 
+def _couchbase_connection_status(status: dict) -> dict:
+    endpoint_configured = bool(setting("DB_HOST", None) and setting("DBNAME", None))
+    credentials_configured = bool(
+        _credential_available("DB_USERNAME_REF")
+        and _credential_available("DB_PASSWORD_REF")
+    )
+    tls_valid, tls_summary = _tls_status("COUCHBASE")
+    _finalize_backend_status(
+        status,
+        endpoint_configured=endpoint_configured,
+        credentials_configured=credentials_configured,
+        tls_valid=tls_valid,
+    )
+    status["connection"] = {
+        "endpoint_configured": endpoint_configured,
+        "credentials_configured": credentials_configured,
+        "private_host_allowlist_configured": bool(
+            setting("COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS", [])
+        ),
+        "tls": tls_summary,
+    }
+    return status
+
+
 def _mongodb_connection_status(status: dict) -> dict:
     uri_configured = _credential_available("MONGODB_URI_REF")
     endpoint_configured = bool(uri_configured)
@@ -148,6 +172,7 @@ def _postgres_connection_status(status: dict) -> dict:
 
 _BACKEND_CONNECTION_CHECKS = {
     "chromadb": _chromadb_connection_status,
+    "couchbase": _couchbase_connection_status,
     "qdrant": _qdrant_connection_status,
     "mongodb": _mongodb_connection_status,
     "postgres": _postgres_connection_status,

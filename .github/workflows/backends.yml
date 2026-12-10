@@ -1,10 +1,11 @@
 name: Backends
 
-# Every production service backend (PostgreSQL, MongoDB, Qdrant, ChromaDB) runs as a
+# Every production service backend (PostgreSQL, MongoDB, Qdrant, ChromaDB, Couchbase) runs as a
 # container from docker/compose.test.yml with verified TLS, certificates from a
 # throwaway CA generated at job start, per-run credentials and a Qdrant API key,
 # addressed on the service network (Qdrant refuses loopback). ChromaDB, which has
-# no authentication of its own, sits behind a gateway that requires the token. A
+# no authentication of its own, sits behind a gateway that requires the token,
+# and Couchbase is reached through a gateway that terminates verified TLS. A
 # backend that cannot be reached fails the run;
 # nothing here skips.
 
@@ -51,6 +52,24 @@ jobs:
         run: |
           docker compose --env-file "$BACKENDS_DIR/backends.env" -f docker/compose.test.yml \
             up -d --wait --wait-timeout 240
+      - name: Initialise the Couchbase cluster
+        run: |
+          cd "$BACKENDS_DIR"
+          set -a
+          . ./backends.env
+          set +a
+          for _ in $(seq 1 90); do
+            docker exec vector-test-couchbase-server curl -fsS http://localhost:8091/ui/index.html > /dev/null && break
+            sleep 2
+          done
+          docker exec vector-test-couchbase-server couchbase-cli cluster-init \
+            --cluster localhost --cluster-username "$COUCHBASE_ADMIN_USER" \
+            --cluster-password "$COUCHBASE_ADMIN_PASSWORD" \
+            --services data,index,query --cluster-ramsize 512 --cluster-index-ramsize 256
+          docker exec vector-test-couchbase-server couchbase-cli bucket-create \
+            --cluster localhost --username "$COUCHBASE_ADMIN_USER" \
+            --password "$COUCHBASE_ADMIN_PASSWORD" \
+            --bucket "$COUCHBASE_BUCKET" --bucket-type couchbase --bucket-ramsize 256 --wait
       - name: Sync test environment
         run: uv sync --extra test --extra all
       - name: Backend tests
@@ -60,7 +79,7 @@ jobs:
       - name: Backend logs on failure
         if: failure()
         run: |
-          for name in postgres qdrant mongodb mongodb-server chromadb chromadb-server; do
+          for name in postgres qdrant mongodb mongodb-server chromadb chromadb-server couchbase couchbase-server; do
             echo "== $name"
             docker logs --tail 40 "vector-test-$name" 2>&1 || true
           done

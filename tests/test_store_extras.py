@@ -28,6 +28,7 @@ def test_store_extras_come_from_the_sdk() -> None:
         "qdrant": "vector",
         "mongodb": "vector",
         "chromadb": "vector-chroma",
+        "couchbase": "mcp",
     }
     for extra, sdk_extra in expected.items():
         assert len(extras[extra]) == 1

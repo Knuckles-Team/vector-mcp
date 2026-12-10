@@ -2,9 +2,9 @@
 name: vector-backend-operations
 skill_type: skill
 description: >-
-  Select and connect the right vector-store backend for the vector-mcp MCP server — chromadb, postgres/pgvector, qdrant, or mongodb — and supply the correct db_type/connection parameters that every collection and search call needs. Use when the agent must decide which engine to target, wire up host/port/path/credentials, or move a workload between embedded and networked backends.
+  Select and connect the right vector-store backend for the vector-mcp MCP server — chromadb, postgres/pgvector, qdrant, couchbase, or mongodb — and supply the correct db_type/connection parameters that every collection and search call needs. Use when the agent must decide which engine to target, wire up host/port/path/credentials, or move a workload between embedded and networked backends.
 license: MIT
-tags: [vector, rag, backend, chromadb, qdrant, postgres, mongodb, mcp]
+tags: [vector, rag, backend, chromadb, qdrant, postgres, mongodb, couchbase, mcp]
 metadata:
   author: Knuckles-Team
   version: '0.1.0'
@@ -31,13 +31,13 @@ getting both right per engine.
 ## Prerequisites & environment
 Connect via the `mcp-client` skill against the **`vector-mcp`** MCP server. The
 relevant backend extra must be installed on the server (`vector-mcp[chromadb]`,
-`[postgres]`, `[qdrant]`, `[mongodb]`, or `[all]`).
+`[postgres]`, `[qdrant]`, `[couchbase]`, `[mongodb]`, or `[all]`).
 
 ## Steps
 
 1. Pick the engine from the workload: run `vector_list_collections` with the candidate `db_type` and verify the call returns a collection list (possibly empty) instead of a connection error.
 2. Confirm the matching extra is installed on the server (for example `vector-mcp[qdrant]`) by reading the error text of the probe call, and verify it is not an import error.
-3. Match the connection parameters to the engine using the table below: `host`/`port` for every engine, plus `db_name`/`username`/`password` for postgres and mongodb. Verify the parameters match one table row.
+3. Match the connection parameters to the engine using the table below: `host`/`port` for every engine, plus `db_name`/`username`/`password` for postgres, couchbase and mongodb. Verify the parameters match one table row.
 4. When moving a corpus, call `vector_create_collection` and `vector_add_documents` on the target `db_type`. Verify with `vector_list_collections` that the new collection appears on the target backend.
 5. Reuse the same `db_type` on every later `vector_*` call and verify results come from the intended store by listing its collections once more.
 
@@ -47,7 +47,7 @@ relevant backend extra must be installed on the server (`vector-mcp[chromadb]`,
 |---------|-------|----------|
 | Connection or import error on `vector_list_collections` | Backend extra not installed or backend unreachable | Install the matching `vector-mcp[...]` extra on the server and recheck `host`, `port` or `db_path` against the table above |
 | Call hits an empty or wrong store | Credentials omitted or the wrong host | Supply `host`/`port` with `db_name`/`username`/`password` |
-| Request rejected for `db_type` | Value is not one of the supported strings | Use exactly `chromadb`, `postgres`, `qdrant` or `mongodb` |
+| Request rejected for `db_type` | Value is not one of the supported strings | Use exactly `chromadb`, `postgres`, `qdrant`, `couchbase` or `mongodb` |
 
 ## Backends & connection parameters
 `db_type` selects the engine; the other params depend on it:
@@ -57,6 +57,7 @@ relevant backend extra must be installed on the server (`vector-mcp[chromadb]`,
 | `chromadb` | `host`/`port` | Behind a TLS gateway that requires a bearer token |
 | `postgres` | `host`, `port`, `db_name`, `username`, `password` | pgvector-backed |
 | `qdrant` | `host`, `port` | Fast ANN, `fastembed` extra |
+| `couchbase` | `host`, `db_name` (bucket), `username`, `password` | HTTPS gateway on 18091 and 18093 |
 | `mongodb` | `host`, `port`, `db_name`, `username`, `password` | Atlas Vector Search |
 
 The `db_type` flows into every `vector_*` tool; connection details are server
@@ -78,7 +79,7 @@ Migrate a corpus: `vector_list_collections` and read from the source backend, th
 ## Gotchas
 - The backend extra must be installed server-side; a missing extra surfaces as an
   import/connection error, not a bad-param error.
-- Credentials for postgres/mongodb are required — omitting them falls
+- Credentials for postgres/couchbase/mongodb are required — omitting them falls
   back to server defaults which may point elsewhere.
 - Collections do not migrate automatically between backends; re-embed and re-ingest
   when moving engines (embedding models/dimensions must match on the target).

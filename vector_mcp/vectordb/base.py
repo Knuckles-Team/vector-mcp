@@ -302,6 +302,7 @@ class VectorDBFactory:
         "mongodb",
         "qdrant",
         "chromadb",
+        "couchbase",
     ]
 
     @staticmethod
@@ -347,4 +348,8 @@ class VectorDBFactory:
             from .chromadb import ChromaVectorDB
 
             return ChromaVectorDB(**kwargs)
+        if db_type == "couchbase":
+            from .couchbase import CouchbaseVectorDB
+
+            return CouchbaseVectorDB(**kwargs)
         raise ValueError("vector_database_type_unsupported")

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final, TypedDict
 
 AVAILABLE_BACKENDS: Final = frozenset(
-    {"chromadb", "medulla", "mongodb", "postgres", "qdrant"}
+    {"chromadb", "couchbase", "medulla", "mongodb", "postgres", "qdrant"}
 )
 
 
