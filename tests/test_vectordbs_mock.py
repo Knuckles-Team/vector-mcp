@@ -7,7 +7,7 @@ pass; these tests exercise the current, real constructor/CRUD surface rather tha
 superseded llama-index-backed implementation. Connection-security-specific behavior
 (TLS enforcement, secret handling) is covered in ``test_secure_backends.py`` and
 ``test_database_transport_security.py`` — this file focuses on the CRUD/query paths.
-Chroma and Couchbase are removed backends (see
+Chroma/Couchbase are a deliberately-removed backend (see
 ``test_protocol_compliance.py::test_factory_rejects_removed_backend`` and
 ``test_database_transport_security.py``) and are not re-tested here.
 """

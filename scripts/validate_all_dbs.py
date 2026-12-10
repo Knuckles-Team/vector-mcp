@@ -3,8 +3,10 @@ import time
 import requests
 
 SERVERS = [
+    {"name": "ChromaDB", "port": 8003},
     {"name": "PGVector", "port": 8004},
     {"name": "MongoDB", "port": 8005},
+    {"name": "Couchbase", "port": 8006},
     {"name": "Qdrant", "port": 8007},
 ]
 

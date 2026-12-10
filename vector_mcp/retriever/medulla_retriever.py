@@ -1,7 +1,7 @@
 #!/usr/bin/python
 """RAG retriever over the native medulla vector backend.
 
-Unlike the Postgres retrievers (which drive a LlamaIndex
+Unlike the ChromaDB/Postgres retrievers (which drive a LlamaIndex
 ``VectorStoreIndex``), this retriever talks to :class:`MedullaVectorDB`
 **directly** — the engine owns the ANN index, so documents are embedded + inserted
 and queried through the backend's ``insert_documents`` / ``semantic_search`` /

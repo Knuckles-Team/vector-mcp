@@ -74,8 +74,14 @@ only when selected.
   and `backend_policy.ensure_backend_available` agree on exactly these four names, and both the
   factory and the MCP tool boundary reject any other `db_type`, including legacy spellings like
   `eg`/`medulla`).
-- **ChromaDB / Couchbase** were removed: their adapters, retrievers, extras, tests and docs are gone.
-  `db_type="chroma"|"couchbase"` raises `vector_database_type_unsupported`.
+- **ChromaDB / Couchbase — removed from the supported contract.** `vector_mcp/vectordb/chromadb.py`
+  and `couchbase.py` remain in the tree (real, previously-shipped adapters) but are no longer wired
+  into `VectorDBFactory`, `vectordb.__init__`'s exports, or the packaged extras —
+  `db_type="chroma"|"couchbase"` raises `vector_database_type_unsupported` (see
+  `tests/test_protocol_compliance.py`, `tests/test_database_transport_security.py`). They can still
+  be imported directly (`from vector_mcp.vectordb.chromadb import ChromaVectorDB`) by a caller who
+  installs `chromadb`/`couchbase` + `llama-index` themselves, but that path is unsupported/untested
+  by the current contract.
 
 ### Implementation notes
 
