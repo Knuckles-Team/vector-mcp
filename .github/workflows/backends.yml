@@ -58,6 +58,13 @@ jobs:
         run: uv sync --extra test --extra all
       - name: Backend tests
         run: uv run pytest integration -q --tb=short -p no:cacheprovider
+      - name: Backend logs on failure
+        if: failure()
+        run: |
+          for name in postgres qdrant mongodb couchbase; do
+            echo "== $name"
+            docker logs --tail 40 "vector-test-$name" 2>&1 || true
+          done
       - name: Stop the backends
         if: always()
         run: docker compose -f docker/compose.test.yml down -v
