@@ -22,7 +22,7 @@ services:
 
   # MongoDB
   mongodb:
-    image: docker.io/mongo@sha256:2609aaf7a1abbff404101af896e05f243d22be742471ed857b50b9ce0270fdbd  # mongo, originally tagged `latest`, pinned for reproducible tests
+    image: docker.io/mongo@sha256:0a914fea59146911ea5109112e93a7a2013d8f5c606aae12d86ad3c17b9df4ff  # mongo 9.0.9, newest release; earlier images refuse to start on Linux kernels 6.19 and newer
     container_name: vector-test-mongodb
     command: mongod --noauth
     ports:
@@ -48,6 +48,10 @@ services:
     # DB-server image bootstrap lives in test-db.env (not app config).
     env_file:
       - test-db.env
+    ulimits:
+      nofile:
+        soft: 200000
+        hard: 200000
     ports:
       - "8091:8091"
       - "8092:8092"
