@@ -142,11 +142,11 @@ class CouchbaseVectorDB(VectorDB):
                 if overwrite:
                     try:
                         scope.collection_drop(collection_name)
-                    except Exception:  # nosec B110
+                    except Exception:
                         pass
                 try:
                     scope.collection_create(collection_name)
-                except Exception:  # nosec B110
+                except Exception:
                     pass  # Collection might already exist
             except Exception as e:
                 logger.error(f"Error creating collection via SDK: {e}")
@@ -315,7 +315,7 @@ class CouchbaseVectorDB(VectorDB):
             INSERT INTO `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}`
             (KEY, id, text, metadata, embedding)
             VALUES ('{doc_id}', '{doc_id}', '{text}', {json.dumps(metadata).replace('"', "'")}, {json.dumps(embedding).replace('"', "'")})
-            """  # nosec B608
+            """
             response = requests.post(
                 url, json={"statement": query}, auth=auth, timeout=10
             )
@@ -432,7 +432,7 @@ class CouchbaseVectorDB(VectorDB):
                 else None
             )
 
-            query = f"SELECT id, text, metadata, embedding FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}`"  # nosec B608
+            query = f"SELECT id, text, metadata, embedding FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}`"
             response = requests.post(
                 url, json={"statement": query}, auth=auth, timeout=10
             )
@@ -501,7 +501,7 @@ class CouchbaseVectorDB(VectorDB):
             )
 
             # Use N1QL to get document
-            query = f"SELECT id, text, metadata FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE META().id = '{doc_id}'"  # nosec B608
+            query = f"SELECT id, text, metadata FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE META().id = '{doc_id}'"
             response = requests.post(
                 url, json={"statement": query}, auth=auth, timeout=10
             )
@@ -560,7 +560,7 @@ class CouchbaseVectorDB(VectorDB):
             )
 
             # Use N1QL to delete document
-            query = f"DELETE FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE META().id = '{doc_id}'"  # nosec B608  # nosec B608
+            query = f"DELETE FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE META().id = '{doc_id}'"
             response = requests.post(
                 url, json={"statement": query}, auth=auth, timeout=10
             )
@@ -731,7 +731,7 @@ class CouchbaseVectorDB(VectorDB):
             )
 
             # Simple LIKE query for text search
-            query = f"SELECT id, text, metadata FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE text LIKE '%{query_text}%' LIMIT {n_results}"  # nosec B608  # nosec B608
+            query = f"SELECT id, text, metadata FROM `{self.bucket_name}`.`{self.scope_name}`.`{collection_name}` WHERE text LIKE '%{query_text}%' LIMIT {n_results}"
             response = requests.post(
                 url, json={"statement": query}, auth=auth, timeout=10
             )
