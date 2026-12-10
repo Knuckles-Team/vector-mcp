@@ -1,59 +1,93 @@
 ---
 # Docker Compose file for testing all vector database backends
 # Compatible with docker-compose and podman-compose
-# Usage: docker-compose -f docker-compose.test.yml up -d
-# Or: podman-compose -f docker-compose.test.yml up -d
+# Generate the throwaway TLS material and credentials first:
+#   docker/gen-test-backends.sh "$DIR"
+# then: docker compose --env-file "$DIR/backends.env" -f docker/compose.test.yml up -d --wait
+# Every service speaks verified TLS on the fixed service network below.
 
 services:
-  # PostgreSQL with PGVector ( ParadeDB for vector + BM25)
+  # PostgreSQL with pgvector (ParadeDB for vector + BM25)
   postgres:
     image: docker.io/paradedb/paradedb@sha256:ac8ad72f57da6fa35738d346b9970811a4ab9ce0ba7f183bea27e0ad7b037222  # paradedb, originally tagged `latest-pg16`, pinned for reproducible tests
     container_name: vector-test-postgres
-    # DB-server image bootstrap lives in test-db.env (not app config).
-    env_file:
-      - test-db.env
-    ports:
-      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ${BACKEND_PKI_DIR}:/pki:ro
+    # The server key must belong to the postgres user, so copy it in first.
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        install -o postgres -g postgres -m 0600 /pki/postgres.key /var/lib/postgresql/server.key &&
+        install -o postgres -g postgres -m 0644 /pki/postgres.crt /var/lib/postgresql/server.crt &&
+        exec docker-entrypoint.sh postgres -c ssl=on
+        -c ssl_cert_file=/var/lib/postgresql/server.crt
+        -c ssl_key_file=/var/lib/postgresql/server.key
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
+    networks:
+      default:
+        ipv4_address: 172.31.77.11
 
-  # MongoDB
+  # MongoDB with Atlas Search (the backend needs search indexes, which a plain
+  # mongod does not serve). The server speaks plaintext only on the internal
+  # address below; the TLS terminator in front is the address clients dial.
+  mongodb-server:
+    image: docker.io/mongodb/mongodb-atlas-local@sha256:bb4d49b8828884bc523cab1f4e39ed6fa3615e56d30439410ba1446677c12ffa  # mongodb-atlas-local 8.2, pinned for reproducible tests
+    container_name: vector-test-mongodb-server
+    hostname: mongodb-server
+    environment:
+      MONGODB_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGODB_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "runner", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    networks:
+      default:
+        ipv4_address: 172.31.77.22
+
   mongodb:
-    image: docker.io/mongo@sha256:2609aaf7a1abbff404101af896e05f243d22be742471ed857b50b9ce0270fdbd  # mongo, originally tagged `latest`, pinned for reproducible tests
+    image: docker.io/alpine/socat@sha256:0e7fa20211dba39c1759e602901c4b0121a17ab626cdce7f2c001ad73a5f6771  # alpine/socat, pinned for reproducible tests
     container_name: vector-test-mongodb
-    command: mongod --noauth
-    ports:
-      - "27017:27017"
+    depends_on:
+      mongodb-server:
+        condition: service_healthy
+    volumes:
+      - ${BACKEND_PKI_DIR}:/pki:ro
+    command: >-
+      OPENSSL-LISTEN:27017,reuseaddr,fork,cert=/pki/mongodb.crt,key=/pki/mongodb.key,verify=0
+      TCP:172.31.77.22:27017
+    networks:
+      default:
+        ipv4_address: 172.31.77.12
 
-  # Qdrant
+  # Qdrant with TLS and an API key
   qdrant:
     image: docker.io/qdrant/qdrant@sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10  # qdrant/qdrant, originally tagged `latest`, pinned for reproducible tests
     container_name: vector-test-qdrant
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  # Couchbase
-  couchbase:
-    image: docker.io/couchbase@sha256:c4254e37f5a5db3d13eb990d89862765db44b4f96b6283190c2e6c8a20d760d7  # couchbase, originally tagged `latest`, pinned for reproducible tests
-    container_name: vector-test-couchbase
-    # DB-server image bootstrap lives in test-db.env (not app config).
-    env_file:
-      - test-db.env
-    ports:
-      - "8091:8091"
-      - "8092:8092"
-      - "8093:8093"
-      - "11210:11210"
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+      QDRANT__SERVICE__ENABLE_TLS: "true"
+      QDRANT__TLS__CERT: /pki/qdrant.crt
+      QDRANT__TLS__KEY: /pki/qdrant.key
+    volumes:
+      - ${BACKEND_PKI_DIR}:/pki:ro
+    networks:
+      default:
+        ipv4_address: 172.31.77.13
 
 networks:
   default:
     name: vector-test-network
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24
