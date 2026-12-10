@@ -21,6 +21,7 @@ Owned: the one operation named in the row, touching `vector_mcp/mcp_server.py`. 
 ## Delivery mapping
 
 Component: vector-mcp connector
+Part: conn.data.vector-mcp — vector-mcp
 
 Code: ../../vector_mcp/__init__.py
 
