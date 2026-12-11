@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from scion_sdk.config import load_config, setting
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.concurrency import run_blocking
 from scion_sdk.mcp.server import create_mcp_server
 from starlette.requests import Request
@@ -51,7 +52,7 @@ def _collection(value: str | None) -> str | None:
     if value is None:
         return None
     if not _COLLECTION_NAME.fullmatch(value):
-        raise ValueError("Collection name is invalid")
+        raise RefusalError("INVALID_ARGUMENT", "Collection name is invalid")
     return value
 
 
@@ -119,7 +120,9 @@ async def _add_documents_action(
         and not document_paths
         and not document_contents
     ):
-        raise ValueError("At least one configured document input is required")
+        raise RefusalError(
+            "INVALID_ARGUMENT", "At least one configured document input is required"
+        )
     document_directory, resolved_paths = resolve_document_inputs(
         configured_root=str(setting("DOCUMENT_DIRECTORY", "") or ""),
         include_configured_directory=include_configured_directory,

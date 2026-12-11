@@ -11,6 +11,7 @@ from functools import cached_property
 from typing import Any
 
 from scion_sdk.embeddings import create_embedding_model
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.tls.profile import ResolvedTLSProfile
 
 from vector_mcp.vectordb.base import (
@@ -210,7 +211,7 @@ class PostgreSQL(VectorDB):
         name = collection_name or self.collection_name
         with self._connection() as connection:
             if not self._exists(connection, name):
-                raise ValueError("collection_not_found")
+                raise RefusalError("NOT_FOUND", "collection_not_found")
         return name
 
     def collection_stats(self, collection_name: str | None = None) -> dict[str, Any]:
@@ -225,7 +226,7 @@ class PostgreSQL(VectorDB):
             )
             row = cursor.fetchone()
             if row is None:
-                raise ValueError("collection_not_found")
+                raise RefusalError("NOT_FOUND", "collection_not_found")
             cursor.execute(
                 sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table_name))
             )
@@ -249,7 +250,7 @@ class PostgreSQL(VectorDB):
         table_name = _table_name(collection_name)
         with self._connection() as connection, connection.cursor() as cursor:
             if not self._exists(connection, collection_name):
-                raise ValueError("collection_not_found")
+                raise RefusalError("NOT_FOUND", "collection_not_found")
             cursor.execute(sql.SQL("DROP TABLE {}").format(sql.Identifier(table_name)))
             cursor.execute(
                 sql.SQL("DELETE FROM {} WHERE collection_name = %s").format(
@@ -293,7 +294,7 @@ class PostgreSQL(VectorDB):
             )
         with self._connection() as connection, connection.cursor() as cursor:
             if not self._exists(connection, name):
-                raise ValueError("collection_not_found")
+                raise RefusalError("NOT_FOUND", "collection_not_found")
             if rows:
                 cursor.executemany(statement, rows)
             connection.commit()

@@ -10,6 +10,7 @@ from typing import Any
 
 import platformdirs
 from scion_sdk.embeddings import create_embedding_model
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.http.egress import EgressOptions, check_egress_destination
 from scion_sdk.tls.profile import ResolvedTLSProfile
 
@@ -145,7 +146,7 @@ class ChromaVectorDB(VectorDB):
                 collection_name or self.collection_name, embedding_function=None
             )
         except NotFoundError:
-            raise ValueError("collection_not_found") from None
+            raise RefusalError("NOT_FOUND", "collection_not_found") from None
 
     def create_collection(
         self, collection_name: str, overwrite: bool = False, _get_or_create: bool = True

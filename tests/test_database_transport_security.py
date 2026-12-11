@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from vector_mcp.backend_policy import backend_status, ensure_backend_available
 from vector_mcp.vector_api import VectorConfigurationError, _create_database
@@ -28,7 +29,7 @@ def test_only_current_backend_names_are_available(name: str) -> None:
 
 @pytest.mark.parametrize("removed", ["eg", "chroma"])
 def test_removed_or_legacy_backend_names_are_rejected(removed: str) -> None:
-    with pytest.raises(ValueError, match="vector_backend_unsupported"):
+    with pytest.raises(RefusalError, match="vector_backend_unsupported"):
         ensure_backend_available(removed)
 
 

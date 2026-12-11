@@ -6,6 +6,7 @@ import hashlib
 from types import SimpleNamespace
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from vector_mcp.vectordb.chromadb import ChromaVectorDB
 
@@ -48,7 +49,7 @@ def test_create_collection_lists_it(database):
 
 
 def test_get_missing_collection_is_a_typed_refusal(database):
-    with pytest.raises(ValueError, match="collection_not_found"):
+    with pytest.raises(RefusalError, match="collection_not_found"):
         database.get_collection("never_created")
 
 
