@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from vector_mcp.vector_api import Api, get_client
 
@@ -99,13 +100,13 @@ def test_inline_ingestion_is_total_bounded_and_content_deduplicated(
     assert len(api._load_documents(document_contents=["same", "same"])) == 1
 
     monkeypatch.setattr("vector_mcp.vector_api._MAX_DOCUMENT_TOTAL_BYTES", 3)
-    with pytest.raises(ValueError, match="document_total_size_exceeded"):
+    with pytest.raises(RefusalError, match="document_total_size_exceeded"):
         api._load_documents(document_contents=["bounded"])
 
 
 def test_delete_requires_explicit_confirmation(monkeypatch) -> None:
     api, database = _api_with_database(monkeypatch)
-    with pytest.raises(ValueError, match="delete_confirmation_required"):
+    with pytest.raises(RefusalError, match="delete_confirmation_required"):
         api.delete_collection(
             db_type="medulla", collection_name="knowledge", confirm=False
         )

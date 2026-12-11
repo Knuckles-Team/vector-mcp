@@ -9,7 +9,7 @@ description = "Governed vector retrieval over native medulla and secure opt-in p
 readme = "README.md"
 classifiers = [ "Development Status :: 5 - Production/Stable", "License :: Public Domain", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
 requires-python = ">=3.12"
-dependencies = [ "scion-sdk[mcp]>=0.14.1,<0.15", "markdownify>=1.2.4", "beautifulsoup4>=4.15.0", "ebooklib>=0.21", "html2text>=2025.4.15", "ipython>=9.19.1", "platformdirs>=4.14.9", "pypdf>=6.21.4", "llama-index-core>=0.14.26", "llama-index-readers-file>=0.8.0",]
+dependencies = [ "scion-sdk[mcp]>=0.16.0,<0.17", "markdownify>=1.2.4", "beautifulsoup4>=4.15.0", "ebooklib>=0.21", "html2text>=2025.4.15", "ipython>=9.19.1", "platformdirs>=4.14.9", "pypdf>=6.21.4", "llama-index-core>=0.14.26", "llama-index-readers-file>=0.8.0",]
 [[project.authors]]
 name = "Repository Maintainers"
 email = "maintainers@knuckles.team"
@@ -18,12 +18,12 @@ email = "maintainers@knuckles.team"
 text = "MIT"
 
 [project.optional-dependencies]
-mcp = [ "scion-sdk[mcp]>=0.14.1,<0.15",]
-postgres = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
-qdrant = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
-mongodb = [ "scion-sdk[vector,mcp]>=0.14.1,<0.15",]
-couchbase = [ "scion-sdk[mcp]>=0.14.1,<0.15",]
-chromadb = [ "scion-sdk[vector-chroma,mcp]>=0.14.1,<0.15",]
+mcp = [ "scion-sdk[mcp]>=0.16.0,<0.17",]
+postgres = [ "scion-sdk[vector,mcp]>=0.16.0,<0.17",]
+qdrant = [ "scion-sdk[vector,mcp]>=0.16.0,<0.17",]
+mongodb = [ "scion-sdk[vector,mcp]>=0.16.0,<0.17",]
+couchbase = [ "scion-sdk[mcp]>=0.16.0,<0.17",]
+chromadb = [ "scion-sdk[vector-chroma,mcp]>=0.16.0,<0.17",]
 all = [ "vector-mcp[mcp,postgres,qdrant,mongodb,chromadb,couchbase]>=2.1.2",]
 test = [
     "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0",]

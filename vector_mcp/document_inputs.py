@@ -10,6 +10,8 @@ from __future__ import annotations
 from pathlib import Path, PureWindowsPath
 from typing import Final
 
+from scion_sdk.exceptions import RefusalError
+
 MAX_DOCUMENT_FILES: Final = 1_000
 MAX_DOCUMENT_FILE_BYTES: Final = 64 * 1024 * 1024
 MAX_DOCUMENT_TOTAL_BYTES: Final = 512 * 1024 * 1024
@@ -19,15 +21,19 @@ MAX_INLINE_CONTENT_BYTES: Final = 16 * 1024 * 1024
 def _validate_inline_documents(document_contents: list[str] | None) -> None:
     contents = list(document_contents or [])
     if len(contents) > MAX_DOCUMENT_FILES:
-        raise ValueError("Too many inline documents")
+        raise RefusalError("INVALID_ARGUMENT", "Too many inline documents")
 
     inline_bytes = 0
     for content in contents:
         if not isinstance(content, str):
-            raise ValueError("Inline document content must be text")
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Inline document content must be text"
+            )
         inline_bytes += len(content.encode("utf-8"))
         if inline_bytes > MAX_INLINE_CONTENT_BYTES:
-            raise ValueError("Inline document content exceeded its size limit")
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Inline document content exceeded its size limit"
+            )
 
 
 def _resolve_root(
@@ -37,20 +43,26 @@ def _resolve_root(
 ) -> Path | None:
     rendered_root = str(configured_root or "").strip()
     if not rendered_root:
-        raise ValueError("Configured document root is unavailable")
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Configured document root is unavailable"
+        )
     root = Path(rendered_root).expanduser()
     try:
         root = root.resolve(strict=True)
     except OSError:
         if include_configured_directory or requested_paths:
-            raise ValueError("Configured document root is unavailable") from None
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Configured document root is unavailable"
+            ) from None
         return None
     try:
         invalid_root = root.is_symlink() or not root.is_dir()
     except OSError:
-        raise ValueError("Configured document root is invalid") from None
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Configured document root is invalid"
+        ) from None
     if invalid_root:
-        raise ValueError("Configured document root is invalid")
+        raise RefusalError("INVALID_ARGUMENT", "Configured document root is invalid")
     return root
 
 
@@ -77,7 +89,9 @@ def _reject_unsafe_relative_path(
     if _has_invalid_path_text(rendered) or _is_absolute_or_traversal(
         rendered, candidate_relative, windows_path
     ):
-        raise ValueError("Document path must be relative to the configured root")
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Document path must be relative to the configured root"
+        )
 
 
 def _reject_symlink_ancestors(root: Path, candidate_relative: Path) -> None:
@@ -87,9 +101,13 @@ def _reject_symlink_ancestors(root: Path, candidate_relative: Path) -> None:
         try:
             linked = cursor.is_symlink()
         except OSError:
-            raise ValueError("Configured document could not be inspected") from None
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Configured document could not be inspected"
+            ) from None
         if linked:
-            raise ValueError("Document path may not traverse symbolic links")
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Document path may not traverse symbolic links"
+            )
 
 
 def _resolve_one_relative_path(root: Path, raw: str) -> Path:
@@ -102,15 +120,21 @@ def _resolve_one_relative_path(root: Path, raw: str) -> Path:
     try:
         candidate = (root / candidate_relative).resolve(strict=True)
     except OSError:
-        raise ValueError("Configured document was not found") from None
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Configured document was not found"
+        ) from None
     try:
         invalid_candidate = (
             not candidate.is_relative_to(root) or not candidate.is_file()
         )
     except OSError:
-        raise ValueError("Configured document could not be inspected") from None
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Configured document could not be inspected"
+        ) from None
     if invalid_candidate:
-        raise ValueError("Document path escaped the configured root")
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Document path escaped the configured root"
+        )
     return candidate
 
 
@@ -125,12 +149,18 @@ def _resolve_relative_paths(root: Path, requested_paths: list[str]) -> list[Path
         try:
             size = candidate.stat().st_size
         except OSError:
-            raise ValueError("Configured document could not be inspected") from None
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Configured document could not be inspected"
+            ) from None
         if size > MAX_DOCUMENT_FILE_BYTES:
-            raise ValueError("Configured document exceeded its size limit")
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Configured document exceeded its size limit"
+            )
         selected_bytes += size
         if selected_bytes > MAX_DOCUMENT_TOTAL_BYTES:
-            raise ValueError("Configured documents exceeded their size limit")
+            raise RefusalError(
+                "INVALID_ARGUMENT", "Configured documents exceeded their size limit"
+            )
         seen_paths.add(candidate)
         resolved_paths.append(candidate)
     return resolved_paths
@@ -142,20 +172,33 @@ def _collect_configured_directory(root: Path) -> None:
     try:
         for candidate in root.rglob("*"):
             if candidate.is_symlink():
-                raise ValueError("Configured document root contains a symbolic link")
+                raise RefusalError(
+                    "INVALID_ARGUMENT",
+                    "Configured document root contains a symbolic link",
+                )
             if not candidate.is_file():
                 continue
             file_count += 1
             if file_count > MAX_DOCUMENT_FILES:
-                raise ValueError("Configured document root contains too many files")
+                raise RefusalError(
+                    "INVALID_ARGUMENT",
+                    "Configured document root contains too many files",
+                )
             size = candidate.stat().st_size
             if size > MAX_DOCUMENT_FILE_BYTES:
-                raise ValueError("Configured document exceeded its size limit")
+                raise RefusalError(
+                    "INVALID_ARGUMENT", "Configured document exceeded its size limit"
+                )
             total_bytes += size
             if total_bytes > MAX_DOCUMENT_TOTAL_BYTES:
-                raise ValueError("Configured document root exceeded its size limit")
+                raise RefusalError(
+                    "INVALID_ARGUMENT",
+                    "Configured document root exceeded its size limit",
+                )
     except OSError:
-        raise ValueError("Configured document root could not be inspected") from None
+        raise RefusalError(
+            "INVALID_ARGUMENT", "Configured document root could not be inspected"
+        ) from None
 
 
 def resolve_document_inputs(
@@ -171,7 +214,7 @@ def resolve_document_inputs(
 
     requested_paths = list(relative_paths or [])
     if len(requested_paths) > MAX_DOCUMENT_FILES:
-        raise ValueError("Too many configured documents")
+        raise RefusalError("INVALID_ARGUMENT", "Too many configured documents")
 
     requires_root = include_configured_directory or bool(requested_paths)
     if not requires_root:

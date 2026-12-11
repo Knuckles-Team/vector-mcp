@@ -26,6 +26,7 @@ from scion_sdk.credentials.runtime_references import (
     resolve_runtime_secret_reference,
 )
 from scion_sdk.embeddings import create_embedding_model
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.privacy_pii import PiiSanitizer
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
@@ -244,7 +245,7 @@ class Api:
     @staticmethod
     def _collection(value: str | None) -> str:
         if not value or _COLLECTION.fullmatch(value) is None:
-            raise ValueError("collection_name_invalid")
+            raise RefusalError("INVALID_ARGUMENT", "collection_name_invalid")
         return value
 
     @staticmethod
@@ -304,6 +305,8 @@ class Api:
             return operation(*args, **kwargs)
         except VectorConfigurationError:
             raise
+        except RefusalError:
+            raise
         except ValueError as exc:
             code = str(exc)
             if _STABLE_ERROR.fullmatch(code):
@@ -337,10 +340,10 @@ class Api:
         self, text: str, metadata: Mapping[str, Any] | None = None
     ) -> Document:
         if not isinstance(text, str):
-            raise ValueError("document_content_invalid")
+            raise RefusalError("INVALID_ARGUMENT", "document_content_invalid")
         encoded = text.encode("utf-8")
         if not encoded or len(encoded) > _MAX_DOCUMENT_BYTES:
-            raise ValueError("document_content_invalid")
+            raise RefusalError("INVALID_ARGUMENT", "document_content_invalid")
         content = self._sanitize_text(text)
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return Document(
@@ -365,14 +368,14 @@ class Api:
         self, document_contents: list[str] | None
     ) -> tuple[list[Document], int]:
         if len(document_contents or []) > _MAX_DOCUMENTS:
-            raise ValueError("document_count_exceeded")
+            raise RefusalError("INVALID_ARGUMENT", "document_count_exceeded")
         total_bytes = sum(
             len(text.encode("utf-8"))
             for text in (document_contents or [])
             if isinstance(text, str)
         )
         if total_bytes > _MAX_DOCUMENT_TOTAL_BYTES:
-            raise ValueError("document_total_size_exceeded")
+            raise RefusalError("INVALID_ARGUMENT", "document_total_size_exceeded")
         documents = [self._document(text) for text in (document_contents or [])]
         return documents, total_bytes
 
@@ -402,11 +405,11 @@ class Api:
             )
             total_bytes += len(text.encode("utf-8"))
             if total_bytes > _MAX_DOCUMENT_TOTAL_BYTES:
-                raise ValueError("document_total_size_exceeded")
+                raise RefusalError("INVALID_ARGUMENT", "document_total_size_exceeded")
             metadata = getattr(item, "metadata", None)
             documents.append(self._document(text, metadata))
             if len(documents) > _MAX_DOCUMENTS:
-                raise ValueError("document_count_exceeded")
+                raise RefusalError("INVALID_ARGUMENT", "document_count_exceeded")
         return total_bytes
 
     def _load_documents(
@@ -421,7 +424,7 @@ class Api:
         loaded = self._load_external_items(document_directory, document_paths)
         self._append_external_documents(documents, loaded, total_bytes)
         if not documents:
-            raise ValueError("document_input_required")
+            raise RefusalError("INVALID_ARGUMENT", "document_input_required")
         unique: dict[str, Document] = {}
         for document in documents:
             unique[str(document["id"])] = document
@@ -508,7 +511,7 @@ class Api:
         confirm: bool = False,
     ) -> dict[str, Any]:
         if confirm is not True:
-            raise ValueError("delete_confirmation_required")
+            raise RefusalError("CONFIRMATION_REQUIRED", "delete_confirmation_required")
         name = self._collection(collection_name)
         physical = self._physical_collection(name, "kg:admin")
         self._invoke(self._database(db_type, physical).delete_collection, physical)
@@ -571,7 +574,7 @@ class Api:
             physical,
         )
         if not found:
-            raise ValueError("item_not_found")
+            raise RefusalError("NOT_FOUND", "item_not_found")
         document = found[0]
         return {
             "collection": name,

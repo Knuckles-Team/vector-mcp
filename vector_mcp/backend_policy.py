@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Final, TypedDict
 
+from scion_sdk.exceptions import RefusalError
+
 AVAILABLE_BACKENDS: Final = frozenset(
     {"chromadb", "couchbase", "medulla", "mongodb", "postgres", "qdrant"}
 )
@@ -25,9 +27,9 @@ def ensure_backend_available(value: str | None) -> str:
 
     backend = canonical_backend(value)
     if not backend:
-        raise ValueError("vector_backend_not_configured")
+        raise RefusalError("UNAVAILABLE", "vector_backend_not_configured")
     if backend not in AVAILABLE_BACKENDS:
-        raise ValueError("vector_backend_unsupported")
+        raise RefusalError("UNAVAILABLE", "vector_backend_unsupported")
     return backend
 
 

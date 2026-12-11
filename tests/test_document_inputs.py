@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 import vector_mcp.document_inputs as document_inputs
 from vector_mcp.document_inputs import resolve_document_inputs
@@ -32,7 +33,7 @@ def test_relative_file_is_resolved_beneath_configured_root(tmp_path: Path) -> No
 def test_host_paths_traversal_and_urls_are_rejected(
     tmp_path: Path, untrusted_path: str
 ) -> None:
-    with pytest.raises(ValueError, match="relative"):
+    with pytest.raises(RefusalError, match="relative"):
         resolve_document_inputs(
             configured_root=tmp_path,
             include_configured_directory=False,
@@ -50,7 +51,7 @@ def test_symbolic_links_are_rejected(tmp_path: Path) -> None:
     except OSError:
         pytest.skip("symbolic links are unavailable")
 
-    with pytest.raises(ValueError, match="symbolic"):
+    with pytest.raises(RefusalError, match="symbolic"):
         resolve_document_inputs(
             configured_root=tmp_path,
             include_configured_directory=False,
@@ -66,7 +67,7 @@ def test_explicit_files_and_inline_content_are_bounded(
     document.write_text("12345", encoding="utf-8")
     monkeypatch.setattr(document_inputs, "MAX_DOCUMENT_FILE_BYTES", 4)
 
-    with pytest.raises(ValueError, match="size limit"):
+    with pytest.raises(RefusalError, match="size limit"):
         resolve_document_inputs(
             configured_root=tmp_path,
             include_configured_directory=False,
@@ -75,7 +76,7 @@ def test_explicit_files_and_inline_content_are_bounded(
         )
 
     monkeypatch.setattr(document_inputs, "MAX_INLINE_CONTENT_BYTES", 4)
-    with pytest.raises(ValueError, match="size limit"):
+    with pytest.raises(RefusalError, match="size limit"):
         resolve_document_inputs(
             configured_root=tmp_path,
             include_configured_directory=False,
@@ -95,7 +96,7 @@ def test_directory_preflight_rejects_link_before_returning_root(
     except OSError:
         pytest.skip("symbolic links are unavailable")
 
-    with pytest.raises(ValueError, match="symbolic"):
+    with pytest.raises(RefusalError, match="symbolic"):
         resolve_document_inputs(
             configured_root=tmp_path,
             include_configured_directory=True,
@@ -105,7 +106,7 @@ def test_directory_preflight_rejects_link_before_returning_root(
 
 
 def test_filesystem_inputs_require_an_explicit_configured_root() -> None:
-    with pytest.raises(ValueError, match="root is unavailable"):
+    with pytest.raises(RefusalError, match="root is unavailable"):
         resolve_document_inputs(
             configured_root="",
             include_configured_directory=True,
