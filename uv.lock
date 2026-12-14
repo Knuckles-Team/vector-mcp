@@ -4381,7 +4381,7 @@ wheels = [
 
 [[package]]
 name = "scion-sdk"
-version = "0.17.0"
+version = "0.17.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -4395,9 +4395,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cf/34/853507afa658f2531544ce35a2eefaa2ac4e2e21e23c9d6297129607fb3f/scion_sdk-0.17.0.tar.gz", hash = "sha256:0df0b3b6b8ba0ccdc80f3f449d3dd1c5d6180bc7a713233aafd49010f47da21f", size = 1693785, upload-time = "2026-12-14T19:34:20.496Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/d9/e24f93962388410ece3f2001bf5ce1d5ac7d25f77d07e60f19bdf48ac03f/scion_sdk-0.17.1.tar.gz", hash = "sha256:133fd1aa1ddc047c96ff64b436f3dfb030539f4e41368c3f1966fb9e005107ea", size = 1697088, upload-time = "2026-12-14T21:12:07.427Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/bf/1a03e7a22080d15b6cc05817deb390debbd43a06e5cfb0354fadf82416bc/scion_sdk-0.17.0-py3-none-any.whl", hash = "sha256:e9ef3c131d22c640506572d1c4670d278e14eb27a121866133eb51b092ee503e", size = 1555731, upload-time = "2026-12-14T19:34:18.801Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/f6/67b57eb58c1f427c4e8afc49d03aac2e955b03e495ade325f31ae551d0bb/scion_sdk-0.17.1-py3-none-any.whl", hash = "sha256:0d219fc8782fbfc83eb383de28a23684da7ffdf310c8cada5998efb303cd7485", size = 1559333, upload-time = "2026-12-14T21:12:05.252Z" },
 ]
 
 [package.optional-dependencies]
@@ -4914,13 +4914,13 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=1.5.0" },
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=7.1.0" },
     { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8.0" },
-    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'couchbase'", specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'mongodb'", specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'postgres'", specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'qdrant'", specifier = ">=0.17.0,<0.18" },
-    { name = "scion-sdk", extras = ["vector-chroma", "mcp"], marker = "extra == 'chromadb'", specifier = ">=0.17.0,<0.18" },
+    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'couchbase'", specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'mongodb'", specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'postgres'", specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["vector", "mcp"], marker = "extra == 'qdrant'", specifier = ">=0.17.1,<0.18" },
+    { name = "scion-sdk", extras = ["vector-chroma", "mcp"], marker = "extra == 'chromadb'", specifier = ">=0.17.1,<0.18" },
     { name = "vector-mcp", extras = ["mcp", "postgres", "qdrant", "mongodb", "chromadb", "couchbase"], marker = "extra == 'all'", specifier = ">=2.1.2" },
 ]
 provides-extras = ["mcp", "postgres", "qdrant", "mongodb", "couchbase", "chromadb", "all", "test"]

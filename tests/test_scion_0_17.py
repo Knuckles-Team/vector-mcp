@@ -29,7 +29,7 @@ def test_the_scion_sdk_0_17_line_is_served() -> None:
     requirements = _scion_requirements(manifest)
     assert requirements, "the connector declares no scion-sdk requirement"
     for requirement in requirements:
-        assert ">=0.17.0" in requirement
+        assert ">=0.17.1" in requirement
         assert "<0.18" in requirement
 
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
