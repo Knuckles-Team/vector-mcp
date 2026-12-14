@@ -15,6 +15,14 @@ SOURCES = (
         source_id="vector-collections",
         record_type="VectorCollection",
         id_field="collection_name",
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "collection_key",
+                "contract": "code-data-link",
+                "role": "anchor",
+            }
+        ],
         preset={
             "doc_type": "vector_collection",
             "params_style": "args",

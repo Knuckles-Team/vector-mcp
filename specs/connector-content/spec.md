@@ -45,6 +45,31 @@ The fleet operator and the engine rely on this behaviour of `vector-mcp`: `pypro
 - The `vector-mcp` package keeps the entry point and module layout named in the rows.
 - The shared SDK supplies the transport, authentication, retry and certification helpers the rows reuse.
 
+## Cross-connector use cases
+
+The vector collection classes join with the classes other fleet connectors serve through the shared key of the `code-data-link` contract.
+
+### CQ-1 Which code reads a given table, collection or dataset?
+
+- Join keys: sql-mcp serves DatabaseTable, vector-mcp serves VectorCollection, data-science-mcp serves Dataset; the repository index serves CodeSymbol
+- OWL: CodeSymbol readsData LinkKey; DatabaseTable, VectorCollection and Dataset hasLinkKey LinkKey; core:readsData is derived over the shared key node
+- SHACL: every data anchor carries exactly one hasLinkKey whose key matches its kind (table, topic or collection)
+- UQL: SELECT ?s ?d WHERE { ?s core:readsData ?d }
+
+### CQ-2 Which data stores hold the same logical table?
+
+- Join keys: sql-mcp serves DatabaseTable, data-science-mcp serves Dataset, vector-mcp serves VectorCollection
+- OWL: DatabaseTable hasLinkKey LinkKey; Dataset hasLinkKey LinkKey
+- SHACL: two anchors of one logical name reach the same linkkey node id
+- UQL: SELECT ?a ?b WHERE { ?a core:hasLinkKey ?k . ?b core:hasLinkKey ?k . FILTER(?a != ?b) }
+
+### CQ-3 Which tables are tracked by a change-data-capture stream and read by code?
+
+- Join keys: sql-mcp serves DatabaseTable, kafka-mcp serves CdcConnector, the repository index serves CodeSymbol
+- OWL: CdcConnector tracksTable LinkKey; CodeSymbol readsData LinkKey; DatabaseTable hasLinkKey LinkKey
+- SHACL: a table key matches table:<database>.<schema>.<table>
+- UQL: SELECT ?t WHERE { ?c core:tracksTable ?t . ?s core:readsData ?t }
+
 ## Traceability
 
 | Label | Rows | Design section | Test ID | Evidence |

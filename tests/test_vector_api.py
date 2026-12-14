@@ -139,8 +139,8 @@ def test_collection_inventory_returns_only_current_tenant_logical_names(
 
     assert api.list_collections(db_type="medulla") == {
         "collections": [
-            {"collection_name": "alpha"},
-            {"collection_name": "beta"},
+            {"collection_name": "alpha", "collection_key": "collection:medulla.alpha"},
+            {"collection_name": "beta", "collection_key": "collection:medulla.beta"},
         ]
     }
 

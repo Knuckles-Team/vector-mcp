@@ -277,10 +277,15 @@ class Api:
             raise ValueError("result_count_invalid")
         return resolved
 
-    def _database(self, db_type: str | None, collection_name: str) -> VectorDB:
-        selected = ensure_backend_available(
+    @staticmethod
+    def _selected_backend(db_type: str | None) -> str:
+        """The backend a call selects: ``db_type`` or the configured default."""
+        return ensure_backend_available(
             db_type or str(_configured("DATABASE_TYPE", "medulla") or "medulla")
         )
+
+    def _database(self, db_type: str | None, collection_name: str) -> VectorDB:
+        selected = self._selected_backend(db_type)
         with self._lock:
             database = self._databases.get(selected)
             if database is None:
@@ -522,6 +527,7 @@ class Api:
         # A physical placeholder is used only to initialize a selected backend;
         # it is never created as part of listing.
         database = self._database(db_type, f"{prefix}memory")
+        store = self._selected_backend(db_type)
         values = self._invoke(database.get_collections)
         names: list[str] = []
         for value in values:
@@ -536,8 +542,16 @@ class Api:
             rendered = str(candidate or "")
             if rendered.startswith(prefix):
                 names.append(rendered.removeprefix(prefix))
+        # `collection_key` is the raw data key the link contract normalizes:
+        # the backend that stores the collection and its name.
         return {
-            "collections": [{"collection_name": name} for name in sorted(set(names))]
+            "collections": [
+                {
+                    "collection_name": name,
+                    "collection_key": f"collection:{store}.{name}",
+                }
+                for name in sorted(set(names))
+            ]
         }
 
     def collection_stats(
