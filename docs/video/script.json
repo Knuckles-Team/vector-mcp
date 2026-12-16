@@ -1,0 +1,42 @@
+{
+  "topic": "vector-mcp — operations the data-platform vocabulary needs",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Action-routed MCP and agent interfaces for governed vector collection management and retrieval."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "vector-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "This server use dynamic Action-Routed tools to optimize token overhead and maximize IDE compatibility."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Detailed tool schemas, parameter shapes, and validation constraints are preserved in the usage guide."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "The native default is medulla."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "See .env.example for a copy-paste starting point."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "This MCP server supports dynamic toolset selection and visibility filtering at runtime."
+    }
+  ]
+}
