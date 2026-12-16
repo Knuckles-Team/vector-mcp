@@ -1,4 +1,7 @@
 # Vector Mcp
+**Narrated overview:** [watch the video (about a minute)](https://github.com/Knuckles-Team/vector-mcp/releases/download/video-0.1.0/final.mp4) ·
+[poster frame](https://github.com/Knuckles-Team/vector-mcp/releases/download/video-0.1.0/poster.png)
+
 ## CLI or API | MCP
 
 ![PyPI - Version](https://img.shields.io/pypi/v/vector-mcp)

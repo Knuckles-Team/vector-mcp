@@ -75,3 +75,5 @@ The vector collection classes join with the classes other fleet connectors serve
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005; it resolves against pipelines' main when its hosting PR merges).
