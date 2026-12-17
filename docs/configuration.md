@@ -82,6 +82,17 @@ AgentConfig fields:
 | Couchbase | `DB_HOST`, `DBNAME` (bucket), `COUCHBASE_MANAGEMENT_PORT`, `COUCHBASE_QUERY_PORT`, `COUCHBASE_HTTP_ALLOWED_PRIVATE_HOSTS` | `DB_USERNAME_REF`, `DB_PASSWORD_REF` | `COUCHBASE_TLS_PROFILE` or `COUCHBASE_TLS_PROFILE_REF` |
 | ChromaDB | `DB_HOST`, `DB_PORT`, `CHROMADB_HTTP_ALLOWED_PRIVATE_HOSTS` | `CHROMADB_API_KEY_REF` | `CHROMADB_TLS_PROFILE` or `CHROMADB_TLS_PROFILE_REF` |
 
+Request timeouts and connection pool sizes are bounded integers read from the environment. A value outside 1 to the maximum is rejected.
+
+| Setting | Default | Maximum |
+| --- | --- | --- |
+| `POSTGRES_REQUEST_TIMEOUT` (seconds) | 30 | 300 |
+| `POSTGRES_MAX_POOL_SIZE` | 20 | 100 |
+| `MONGODB_REQUEST_TIMEOUT_MS` | 30000 | 300000 |
+| `MONGODB_MAX_POOL_SIZE` | 20 | 100 |
+| `QDRANT_REQUEST_TIMEOUT` (seconds) | 30 | 300 |
+| `COUCHBASE_REQUEST_TIMEOUT` (seconds) | 30 | 300 |
+
 PostgreSQL always uses `verify-full`; MongoDB always enables certificate and hostname
 verification; Qdrant is constructed as HTTPS with the resolved shared TLS profile and a
 per-request DNS-pinned transport. Private Qdrant hosts must be listed exactly in
