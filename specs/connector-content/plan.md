@@ -221,6 +221,9 @@ None. The constitution check passed.
 ## Production caller chain
 
 - `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`: `vector-mcp` in `pyproject.toml` runs `vector_mcp.mcp_server:mcp_server`, which builds the server from the `scion_sdk.connector` entry point `vector_mcp:connector` (`vector_mcp/__init__.py:32`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
+- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004`: MCP `prompts/list` -> `vector_mcp/prompts/vector-mcp-knowledge-librarian.json` served by the SDK from the package.
+- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005`: MCP `prompts/list` -> `vector_mcp/prompts/vector-mcp-operator.json` served by the SDK from the package.
+- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `vector_mcp/prompts/vector-mcp-research-analyst.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

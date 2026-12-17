@@ -35,10 +35,16 @@ The fleet operator and the engine rely on this behaviour of `vector-mcp`: `pypro
 ## Requirements
 
 - **FR-001**: Default content. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`.
+- **FR-002**: Knowledge librarian agent: keep the vector collections complete, current and tidy. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004`.
+- **FR-003**: Vector operator agent. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005`.
+- **FR-004**: Research analyst agent: answer questions from indexed collections with ranked, cited chunks. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`.
+- **SC-002**: The prompt `vector-mcp-knowledge-librarian` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004`.
+- **SC-003**: The prompt `vector-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005`.
+- **SC-004**: The prompt `vector-mcp-research-analyst` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006`.
 
 ## Assumptions
 
@@ -75,3 +81,6 @@ The vector collection classes join with the classes other fleet connectors serve
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
+| FR-002 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
+| FR-003 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |

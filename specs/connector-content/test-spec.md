@@ -5,6 +5,9 @@ Governing spec: [spec.md](spec.md).
 | Test ID | Requirement | Proving test | Expected observation |
 |---|---|---|---|
 | T-001 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py::test_default_content_surfaces`, `tests/test_ontology_one_schema.py` | `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. |
+| T-002 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004` | `tests/test_agent_rows.py` | The prompt `vector-mcp-knowledge-librarian` has exactly one row and the row names only tools the prompt holds. |
+| T-003 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `vector-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-004 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `vector-mcp-research-analyst` has exactly one row and the row names only tools the prompt holds. |
 
 ## Negative and boundary cases
 
