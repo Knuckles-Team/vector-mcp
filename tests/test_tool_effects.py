@@ -1,4 +1,4 @@
-"""Every hand-written tool states its effect (CONN-VECTOR-MCP-CONNECTOR-CONTENT-R007)."""
+"""Every hand-written tool states its effect (CONN-VECTOR-MCP-CONNECTOR-CONTENT-R008)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 import pytest
 from scion_sdk.mcp.declared_effects import declared_effects
 
-pytestmark = pytest.mark.spec("CONN-VECTOR-MCP-CONNECTOR-CONTENT-R007")
+pytestmark = pytest.mark.spec("CONN-VECTOR-MCP-CONNECTOR-CONTENT-R008")
 
 PACKAGE = "vector_mcp"
 
