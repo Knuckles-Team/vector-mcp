@@ -5,5 +5,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first; a checked task has landed.
 
 - [x] T001 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001 Default content.
-- [x] T002 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R002 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
+- [x] T002 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R002 Run on the scion-sdk the connector declares: bind the installed-version test.
 - [x] T003 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003 Declare the anchor edge of the collection source on the shared code-to-data contract and bind the tests.
