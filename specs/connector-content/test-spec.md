@@ -8,6 +8,7 @@ Governing spec: [spec.md](spec.md).
 | T-002 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004` | `tests/test_agent_rows.py` | The prompt `vector-mcp-knowledge-librarian` has exactly one row and the row names only tools the prompt holds. |
 | T-003 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `vector-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
 | T-004 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `vector-mcp-research-analyst` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R007` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
 
 ## Negative and boundary cases
 
@@ -28,3 +29,4 @@ Run `uv run pytest tests` and `pre-commit run --all-files` from the repository r
 |---|---|---|---|---|---|---|---|---|
 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R002` | n/a: the row reads a manifest and the installed distribution, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: an unsatisfied requirement fails the bound test whole | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R002` (the bound test fails when the installed scion-sdk leaves a declared range) |
 | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003` | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003` (a value that is no usable key refuses that one edge with LINK_KEY_INVALID; the run completes) | n/a: the key function ships in the pinned scion-sdk | n/a: the key is a pure function of the record's field | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003` (a refused key leaves the record and its other edges in the batch) | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003` (the key node id is a function of the contract and the normalized key, so a replay mints the same node) | n/a: the key is computed in process, no I/O | n/a: the edge reads a field of the record the read already returned | `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003` (the floor moves to scion-sdk 0.17, which carries the contract) |
+| `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R004` | n/a: the declaration is authored code | n/a: it needs only the SDK | n/a: read once at start | n/a: built whole | n/a: deterministic | n/a: bounded | n/a: it gates certification only | n/a: older SDKs never import the module |
