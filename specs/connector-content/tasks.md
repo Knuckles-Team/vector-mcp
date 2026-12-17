@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T005 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R005 Vector operator agent.
 - [ ] T006 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R006 Research analyst agent: answer questions from indexed collections with ranked, cited chunks.
 - [ ] T007 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R007 The connector declares what it provides to the core.
+- [ ] T008 [US1] CONN-VECTOR-MCP-CONNECTOR-CONTENT-R008 Every hand-written tool states its effect: read, write or destructive.
