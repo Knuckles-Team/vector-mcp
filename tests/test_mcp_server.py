@@ -58,7 +58,10 @@ async def test_health_check_route():
 
 
 @pytest.mark.asyncio
-async def test_vector_collection_management_tools(mock_client_methods):
+@pytest.mark.spec("CONN-VECTOR-MCP-CONNECTOR-CONTENT-R009")
+async def test_vector_collection_management_tools(
+    mock_client_methods, approval_verifier
+):
     """Verify tool registration and dependency execution for collection management."""
     mcp, _, _ = get_mcp_instance()
     # one client for the whole test: the session's request ids are the replay ledger's keys
@@ -102,15 +105,18 @@ async def test_vector_collection_management_tools(mock_client_methods):
         # 3. Test delete_collection
         mock_client_methods.delete_collection.return_value = {"status": "deleted"}
         mock_client_methods.reset_mock()
+        arguments = {"db_type": "medulla", "collection_name": "test_collection"}
+        # a destructive tool refuses without an approval and never reaches the client
+        with pytest.raises(Exception, match="approval_required"):
+            await client.call_tool(
+                "vector_delete_collection", {**arguments, "confirm": True}
+            )
+        mock_client_methods.delete_collection.assert_not_called()
+        reference = approval_verifier.issue("vector_delete_collection", arguments)
         res = await client.call_tool(
             "vector_delete_collection",
-            {
-                "db_type": "medulla",
-                "collection_name": "test_collection",
-                "confirm": True,
-            },
-            # a destructive tool runs only with an approval reference
-            meta={"arbora/approval_ref": "approval-test"},
+            {**arguments, "confirm": True},
+            meta={"arbora/approval_ref": reference},
         )
         assert "status" in res.content[0].text
         assert "deleted" in res.content[0].text
