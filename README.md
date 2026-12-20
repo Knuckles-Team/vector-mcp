@@ -1,4 +1,7 @@
 # Vector Mcp
+
+[![Pages](https://img.shields.io/badge/pages-knuckles--team.github.io/vector--mcp-blue)](https://knuckles-team.github.io/vector-mcp/) [![Canopy](https://img.shields.io/badge/canopy-vector--mcp-green)](https://knuckles-team.github.io/architecture/#repo=vector-mcp) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## CLI or API | MCP
 
 ![PyPI - Version](https://img.shields.io/pypi/v/vector-mcp)
