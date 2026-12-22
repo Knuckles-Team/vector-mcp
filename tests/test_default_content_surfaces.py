@@ -84,6 +84,8 @@ def test_the_installed_wheel_serves_its_release_report(tmp_path) -> None:
         check=True,
         cwd=tmp_path,
     )
+    installed = {p.name for p in site.iterdir() if not p.name.endswith(".dist-info")}
+    assert installed - {"bin", ".lock"} == {"vector_mcp"}, "the wheel installs only its own package"
     asked = subprocess.run(
         [sys.executable, "-c", READ_RELEASE, str(site)],
         check=True,

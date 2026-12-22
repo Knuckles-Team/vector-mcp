@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Couchbase is reached over verified HTTPS only, on the management and the query port.
 - A refusal carries its code: `UNAVAILABLE`, `INVALID_ARGUMENT`, `NOT_FOUND` or `CONFIRMATION_REQUIRED`.
 
+### Fixed
+- The wheel installs only the `vector_mcp` package. Earlier wheels also put `tests` and `scripts` at the top level of the environment.
+
 ### Added
 - The `vector-mcp` server serves its packaged skills and prompts, and its release report as `connector://release`.
 - Each collection record names its raw data key, so a graph can connect the collection with the code that reads or writes it.
