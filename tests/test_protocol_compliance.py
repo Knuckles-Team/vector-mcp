@@ -133,6 +133,7 @@ def test_full_real_call_path(profile, monkeypatch) -> None:
             await client.call_tool(
                 "vector_create_collection",
                 {"db_type": profile, "collection_name": "evidence"},
+                meta={"arbora/approval_ref": "approval-test"},
             )
             await client.call_tool(
                 "vector_add_documents",
@@ -141,6 +142,7 @@ def test_full_real_call_path(profile, monkeypatch) -> None:
                     "collection_name": "evidence",
                     "document_contents": ["alpha document"],
                 },
+                meta={"arbora/approval_ref": "approval-test"},
             )
             return await client.call_tool(
                 "vector_semantic_search",

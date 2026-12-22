@@ -31,6 +31,7 @@ class MockApiClient:
 
 
 mock_api_instance = MockApiClient()
+_APPROVED = {"arbora/approval_ref": "approval-test"}
 
 mcp_server_module = importlib.import_module("vector_mcp.mcp_server")
 get_mcp_instance = mcp_server_module.get_mcp_instance
@@ -72,6 +73,8 @@ async def test_vector_collection_management_tools(mock_client_methods):
                 "collection_name": "test_collection",
                 "overwrite": True,
             },
+            # a destructive tool runs only with an approval reference
+            meta=_APPROVED,
         )
         # FastMCP call_tool returns a ToolResult. Inspect res.content[0].text
         assert "status" in res.content[0].text
@@ -90,6 +93,7 @@ async def test_vector_collection_management_tools(mock_client_methods):
                 "collection_name": "test_collection",
                 "document_contents": ["Hello world"],
             },
+            meta=_APPROVED,
         )
         assert "status" in res.content[0].text
         assert "added" in res.content[0].text
@@ -109,8 +113,7 @@ async def test_vector_collection_management_tools(mock_client_methods):
                 "collection_name": "test_collection",
                 "confirm": True,
             },
-            # a destructive tool runs only with an approval reference
-            meta={"arbora/approval_ref": "approval-test"},
+            meta=_APPROVED,
         )
         assert "status" in res.content[0].text
         assert "deleted" in res.content[0].text
@@ -320,3 +323,25 @@ def test_mcp_server_cli_execution():
     ):
         mcp_server()
     assert exc_info.value.code == 2
+
+
+@pytest.mark.asyncio
+async def test_every_tool_that_changes_a_collection_needs_an_approval(
+    mock_client_methods,
+):
+    """Create, add and delete are served destructive and refuse an unapproved call."""
+    mcp, _, _ = get_mcp_instance()
+    writes = {
+        "vector_create_collection": mock_client_methods.create_collection,
+        "vector_add_documents": mock_client_methods.add_documents,
+        "vector_delete_collection": mock_client_methods.delete_collection,
+    }
+    async with Client(mcp) as client:
+        served = {tool.name: tool for tool in await client.list_tools()}
+        for name, method in writes.items():
+            assert served[name].annotations.destructive_hint is True
+            assert served[name].annotations.read_only_hint is False
+            method.reset_mock()
+            with pytest.raises(Exception, match="approval_required"):
+                await client.call_tool(name, {"db_type": "medulla"})
+            method.assert_not_called()
