@@ -23,11 +23,13 @@ import logging
 import re
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from scion_sdk.config import load_config, setting
 from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.content import ConnectorContent
 from scion_sdk.mcp.destructive import destructive_operation
 from scion_sdk.mcp.server import create_mcp_server
 from starlette.requests import Request
@@ -515,8 +517,11 @@ def get_mcp_instance(command_args: list[str] | None = None) -> tuple[Any, ...]:
     """
     load_config()
     args, mcp, middlewares = create_mcp_server(
-        name="vector-mcp MCP",
+        name="vector-mcp",
         version=__version__,
+        content=ConnectorContent.for_package(
+            "vector_mcp", Path(__file__).resolve().parent, __version__
+        ),
         instructions="vector-mcp MCP Server — one typed tool per operation.",
         command_args=[] if command_args is None else command_args,
     )

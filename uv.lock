@@ -4850,7 +4850,7 @@ wheels = [
 
 [[package]]
 name = "vector-mcp"
-version = "3.3.10"
+version = "4.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },

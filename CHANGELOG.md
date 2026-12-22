@@ -7,8 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-22
+
 ### Breaking
 - `vector_create_collection` and `vector_add_documents` are served as writes that need an approval, as `vector_delete_collection` already was. A call without an approval is refused.
+- ChromaDB over the network needs verified TLS and a bearer token. Its server has no authentication of its own, so put a gateway that requires the token in front of it. An embedded store at a local path still works without them.
+- Couchbase is reached over verified HTTPS only, on the management and the query port.
+- A refusal carries its code: `UNAVAILABLE`, `INVALID_ARGUMENT`, `NOT_FOUND` or `CONFIRMATION_REQUIRED`.
+
+### Added
+- The `vector-mcp` server serves its packaged skills and prompts, and its release report as `connector://release`.
+- Each collection record names its raw data key, so a graph can connect the collection with the code that reads or writes it.
+
+### Changed
+- The server is named `vector-mcp`; it was `vector-mcp MCP`.
+- Requires scion-sdk 0.17.1 or a later 0.17 release.
+- ChromaDB: a delete removes the documents, a read returns the stored documents, and errors are refusals.
+- Couchbase: every value is a named query parameter, and errors are refusals.
 
 ### Fixed
 - Creating a Couchbase collection waits while the cluster rebalances, which a new cluster also does right after its first start. It failed with `couchbase_query_failed_5000` before.
