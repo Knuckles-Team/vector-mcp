@@ -12,3 +12,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T006 [US6] VECTOR-R001.5 Evidence.
 - [ ] T007 [US7] VECTOR-R001.6 Hot-path proof.
 - [ ] T008 [US8] VECTOR-R001.7 Store clients.
+- [ ] T009 [US1] VECTOR-R001.8 Wait in `vector_mcp/vectordb/couchbase.py` until a new collection can be queried.

@@ -5,6 +5,14 @@ All notable changes to `vector-mcp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Breaking
+- `vector_create_collection` and `vector_add_documents` are served as writes that need an approval, as `vector_delete_collection` already was. A call without an approval is refused.
+
+### Fixed
+- Creating a Couchbase collection waits while the cluster rebalances, which a new cluster also does right after its first start. It failed with `couchbase_query_failed_5000` before.
+
 ## [3.3.10] - 2026-12-03
 
 ### Added

@@ -28,6 +28,7 @@ from typing import Any
 from scion_sdk.config import load_config, setting
 from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_operation
 from scion_sdk.mcp.server import create_mcp_server
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -188,7 +189,17 @@ _DOC_CONTENTS = Field(default=None, description="document contents")
 def register_collection_management_tools(mcp: FastMCP):
     """Register the collection tools, one typed tool per operation."""
 
-    @mcp.tool(tags={"collection_management", "operation", "granular"})
+    @mcp.tool(
+        tags={"collection_management", "operation", "granular"},
+        annotations={
+            "title": "Create Collection",
+            "readOnlyHint": False,
+            "destructiveHint": True,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
+    )
+    @destructive_operation
     async def vector_create_collection(
         db_type: str | None = _DB_TYPE,
         collection_name: str | None = _COLLECTION_NAME_FIELD,
@@ -209,7 +220,17 @@ def register_collection_management_tools(mcp: FastMCP):
             document_contents,
         )
 
-    @mcp.tool(tags={"collection_management", "operation", "granular"})
+    @mcp.tool(
+        tags={"collection_management", "operation", "granular"},
+        annotations={
+            "title": "Add Documents",
+            "readOnlyHint": False,
+            "destructiveHint": True,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
+    )
+    @destructive_operation
     async def vector_add_documents(
         db_type: str | None = _DB_TYPE,
         collection_name: str | None = _COLLECTION_NAME_FIELD,
@@ -238,6 +259,7 @@ def register_collection_management_tools(mcp: FastMCP):
             "openWorldHint": False,
         },
     )
+    @destructive_operation
     async def vector_delete_collection(
         db_type: str | None = _DB_TYPE,
         collection_name: str | None = _COLLECTION_NAME_FIELD,

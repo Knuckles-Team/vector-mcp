@@ -48,8 +48,8 @@ Embedding is handled server-side by the configured embedding model
 ## Steps
 
 1. Inspect existing state with `vector_list_collections`(`db_type`) and verify the target `collection_name` is absent before creating, or present before adding or deleting.
-2. Create the collection with `vector_create_collection`(`db_type`, `collection_name`), adding `include_configured_directory=true` or `document_contents` to seed it, and verify the response names the collection.
-3. Add more documents with `vector_add_documents`(`collection_name`, `document_paths` or `document_contents`) using one ingestion input per call, and verify the response reports documents added.
+2. After approval, create the collection with `vector_create_collection`(`db_type`, `collection_name`), adding `include_configured_directory=true` or `document_contents` to seed it, and verify the response names the collection.
+3. After approval, add more documents with `vector_add_documents`(`collection_name`, `document_paths` or `document_contents`) using one ingestion input per call, and verify the response reports documents added.
 4. Re-run `vector_list_collections` and verify the collection is listed on the same `db_type`.
 5. Delete only when asked: call `vector_delete_collection`(`collection_name`, `confirm=true`). Verify with `vector_list_collections` that the name is gone.
 

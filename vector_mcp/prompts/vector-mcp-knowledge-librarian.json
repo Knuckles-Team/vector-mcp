@@ -33,6 +33,8 @@
     },
     "guardrails": {
       "approval_required": [
+        "vector_add_documents",
+        "vector_create_collection",
         "vector_delete_collection"
       ],
       "never": [
