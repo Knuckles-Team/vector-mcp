@@ -4,29 +4,31 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-This plan states how `vector-mcp` delivers the rows of `CONN-VECTOR-MCP-CONNECTOR-CONTENT`. The live caller is the `vector-mcp` console script. The owner is the `vector_mcp` package. The rows reuse the `scion-sdk` helpers and add no second authority. The plan changes no runtime code.
+Every server of the `vector_mcp` package serves the packaged skills, prompts, ontology and release report through the content helpers of `scion-sdk`. The live caller is the `vector-mcp` console script.
 
 ## Technical Context
 
-- **Language/Version**: Python >=3.12
-- **Primary Dependencies**: scion-sdk[mcp]>=0.6.4,<0.7.0; fastmcp; further pins in `pyproject.toml` (scion-sdk[mcp]>=0.6.4,<0.7.0, markdownify>=1.2.3, beautifulsoup4>=4.15.0, ebooklib>=0.20, html2text>=2025.4.15, ipython>=9.15.0)
-- **Storage**: N/A, the connector keeps no store of its own
+- **Language/Version**: Python 3.14 (floor 3.12)
+- **Primary Dependencies**: scion-sdk[mcp]>=0.17.1,<0.18; fastmcp
+- **Storage**: N/A, the packaged content is read-only
 - **Testing**: pytest; each row names the proving test as `path::name`
 - **Target Platform**: Linux container and stdio or streamable HTTP MCP clients
 - **Project Type**: connector
 - **Performance Goals**: N/A, the vendor service sets the latency
 - **Constraints**: vendor calls go through the SDK governed client; no connector-local transport
-- **Scale/Scope**: 1 active row(s) in this spec
+- **Scale/Scope**: 3 rows
 
 ## Constitution Check
 
-- Organization constitution 1.5.0, spec-first change: pass. Every behaviour is a row of this spec with a bound or planned test.
-- Repository article R-I, connector scope: pass. The rows stay inside this connector's one external system and reuse the SDK for shared capabilities.
+- Organization constitution, spec-first change: pass. Every behaviour is a row of this spec with a bound test.
+- Repository article R-I, connector scope: pass. The rows stay inside this connector and reuse the SDK for shared capabilities.
 
 ## Project Structure
 
 - `pyproject.toml` (existing)
 - `vector_mcp/__init__.py` (existing)
+- `vector_mcp/mcp_server.py` (existing)
+- `vector_mcp/connector_sources.py` (existing)
 - `tests/test_default_content_surfaces.py` (existing)
 
 ## Phase 0: Research
@@ -35,178 +37,25 @@ No unknowns. Every row names its code and test; the caller chain of each row was
 
 ## Phase 1: Design
 
-### Summary
+The rows are delivered in place; the design is the caller chain below.
 
-This plan states how `vector-mcp` delivers the rows of `CONN-VECTOR-MCP-CONNECTOR-CONTENT`. The live caller is the `vector-mcp` console script. The owner is the `vector_mcp` package. The rows reuse the `scion-sdk` helpers and add no second authority. The plan changes no runtime code.
+Owner: vector-mcp owns its packaged content and the record field that carries the collection key; scion-sdk owns the content helpers, the release report and the link contract.
 
-### Technical Context
+Cohesion: `vector_mcp/mcp_server.py` builds the server, `vector_mcp/connector_sources.py` declares the ingest source, and the content directories hold data only.
 
-- **Language/Version**: Python >=3.12
-- **Primary Dependencies**: scion-sdk[mcp]>=0.6.4,<0.7.0; fastmcp; further pins in `pyproject.toml` (scion-sdk[mcp]>=0.6.4,<0.7.0, markdownify>=1.2.3, beautifulsoup4>=4.15.0, ebooklib>=0.20, html2text>=2025.4.15, ipython>=9.15.0)
-- **Storage**: N/A, the connector keeps no store of its own
-- **Testing**: pytest; each row names the proving test as `path::name`
-- **Target Platform**: Linux container and stdio or streamable HTTP MCP clients
-- **Project Type**: connector
-- **Performance Goals**: N/A, the vendor service sets the latency
-- **Constraints**: vendor calls go through the SDK governed client; no connector-local transport
-- **Scale/Scope**: 1 active row(s) in this spec
+Dependency direction: the connector depends on scion-sdk only; nothing in it imports the engine or arbora.
 
-### Constitution Check
+Interface depth: `get_mcp_instance` passes one `ConnectorContent` to `create_mcp_server`; the SDK registers every skill, prompt, ontology file and the release report behind that one argument.
 
-- Organization constitution 1.5.0, spec-first change: pass. Every behaviour is a row of this spec with a bound or planned test.
-- Repository article R-I, connector scope: pass. The rows stay inside this connector's one external system and reuse the SDK for shared capabilities.
+Special cases: none; the server name holds no space, so each prompt address is a valid IRI without an escape.
 
-### Project Structure
+State: none; the content is read from the installed package.
 
-- `pyproject.toml` (existing)
-- `vector_mcp/__init__.py` (existing)
-- `tests/test_default_content_surfaces.py` (existing)
-
-### Phase 0: Research
-
-No unknowns. Every row names its code and test; the caller chain of each row was read from the code.
-
-### Phase 1: Design
-
-### Summary
-
-This plan states how `vector-mcp` delivers the rows of `CONN-VECTOR-MCP-CONNECTOR-CONTENT`. The live caller is the `vector-mcp` console script. The owner is the `vector_mcp` package. The rows reuse the `scion-sdk` helpers and add no second authority. The plan changes no runtime code.
-
-### Technical Context
-
-- **Language/Version**: Python >=3.12
-- **Primary Dependencies**: scion-sdk[mcp]>=0.6.4,<0.7.0; fastmcp; further pins in `pyproject.toml` (scion-sdk[mcp]>=0.6.4,<0.7.0, markdownify>=1.2.3, beautifulsoup4>=4.15.0, ebooklib>=0.20, html2text>=2025.4.15, ipython>=9.15.0)
-- **Storage**: N/A, the connector keeps no store of its own
-- **Testing**: pytest; each row names the proving test as `path::name`
-- **Target Platform**: Linux container and stdio or streamable HTTP MCP clients
-- **Project Type**: connector
-- **Performance Goals**: N/A, the vendor service sets the latency
-- **Constraints**: vendor calls go through the SDK governed client; no connector-local transport
-- **Scale/Scope**: 1 active row(s) in this spec
-
-### Constitution Check
-
-- Organization constitution 1.5.0, spec-first change: pass. Every behaviour is a row of this spec with a bound or planned test.
-- Repository article R-I, connector scope: pass. The rows stay inside this connector's one external system and reuse the SDK for shared capabilities.
-
-### Project Structure
-
-- `pyproject.toml` (existing)
-- `vector_mcp/__init__.py` (existing)
-- `tests/test_default_content_surfaces.py` (existing)
-
-### Phase 0: Research
-
-No unknowns. Every row names its code and test; the caller chain of each row was read from the code.
-
-### Phase 1: Design
-
-### Summary
-
-This plan states how `vector-mcp` delivers the rows of `CONN-VECTOR-MCP-CONNECTOR-CONTENT`. The live caller is the `vector-mcp` console script. The owner is the `vector_mcp` package. The rows reuse the `scion-sdk` helpers and add no second authority. The plan changes no runtime code.
-
-### Technical Context
-
-- **Language/Version**: Python >=3.12
-- **Primary Dependencies**: scion-sdk[mcp]>=0.6.4,<0.7.0; fastmcp; further pins in `pyproject.toml` (scion-sdk[mcp]>=0.6.4,<0.7.0, markdownify>=1.2.3, beautifulsoup4>=4.15.0, ebooklib>=0.20, html2text>=2025.4.15, ipython>=9.15.0)
-- **Storage**: N/A, the connector keeps no store of its own
-- **Testing**: pytest; each row names the proving test as `path::name`
-- **Target Platform**: Linux container and stdio or streamable HTTP MCP clients
-- **Project Type**: connector
-- **Performance Goals**: N/A, the vendor service sets the latency
-- **Constraints**: vendor calls go through the SDK governed client; no connector-local transport
-- **Scale/Scope**: 1 active row(s) in this spec
-
-### Constitution Check
-
-- Organization constitution 1.5.0, spec-first change: pass. Every behaviour is a row of this spec with a bound or planned test.
-- Repository article R-I, connector scope: pass. The rows stay inside this connector's one external system and reuse the SDK for shared capabilities.
-
-### Project Structure
-
-- `pyproject.toml` (existing)
-- `vector_mcp/__init__.py` (existing)
-- `tests/test_default_content_surfaces.py` (existing)
-
-### Phase 0: Research
-
-No unknowns. Every row names its code and test; the caller chain of each row was read from the code.
-
-### Phase 1: Design
-
-### Architecture
-
-`pyproject.toml` declares `vector-mcp` as the connector identity. `create_mcp_server` resolves the packaged content of `vector_mcp` from it.
-
-### Phase 2: Task approach
-
-`tasks.md` holds one task per row, producer first. Rows that depend on none run in parallel. A task is checked when its `Spec:` trailer is on the default branch.
-
-### Complexity Tracking
-
-None. The constitution check passed.
-
-### Build contract
-
-- `pre-commit run --all-files` runs ruff check, ruff format, the shared `connector-standard`, `spec`, `secrets` and `dependency-readiness` gates at the pinned shared revision.
-- `uv run pytest tests` runs the proving tests; the shared complexity, duplication and KISS gates apply their org thresholds and this repository sets no local override.
-- A change adds no scanner suppression and no duplicate implementation of an SDK helper.
-
-### Production caller chain
-
-- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`: `vector-mcp` in `pyproject.toml` runs `vector_mcp.mcp_server:mcp_server`, which builds its server in `get_mcp_instance` with the package's `ConnectorContent`; a server built from the `scion_sdk.connector` entry point `vector_mcp:connector` lists the same content.
-
-### Cross-repo seams
-
-None. The rows depend only on the published `scion-sdk` package, which the connector imports.
-
-### Phase 2: Task approach
-
-`tasks.md` holds one task per row, producer first. Rows that depend on none run in parallel. A task is checked when its `Spec:` trailer is on the default branch.
-
-### Complexity Tracking
-
-None. The constitution check passed.
-
-### Build contract
-
-- `pre-commit run --all-files` runs ruff check, ruff format, the shared `connector-standard`, `spec`, `secrets` and `dependency-readiness` gates at the pinned shared revision.
-- `uv run pytest tests` runs the proving tests; the shared complexity, duplication and KISS gates apply their org thresholds and this repository sets no local override.
-- A change adds no scanner suppression and no duplicate implementation of an SDK helper.
-
-### Production caller chain
-
-- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`: `vector-mcp` in `pyproject.toml` runs `vector_mcp.mcp_server:mcp_server`, which builds its server in `get_mcp_instance` with the package's `ConnectorContent`; a server built from the `scion_sdk.connector` entry point `vector_mcp:connector` lists the same content.
-
-### Cross-repo seams
-
-None. The rows depend only on the published `scion-sdk` package, which the connector imports.
-
-### Phase 2: Task approach
-
-`tasks.md` holds one task per row, producer first. Rows that depend on none run in parallel. A task is checked when its `Spec:` trailer is on the default branch.
-
-### Complexity Tracking
-
-None. The constitution check passed.
-
-### Build contract
-
-- `pre-commit run --all-files` runs ruff check, ruff format, the shared `connector-standard`, `spec`, `secrets` and `dependency-readiness` gates at the pinned shared revision.
-- `uv run pytest tests` runs the proving tests; the shared complexity, duplication and KISS gates apply their org thresholds and this repository sets no local override.
-- A change adds no scanner suppression and no duplicate implementation of an SDK helper.
-
-### Production caller chain
-
-- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`: `vector-mcp` in `pyproject.toml` runs `vector_mcp.mcp_server:mcp_server`, which builds its server in `get_mcp_instance` with the package's `ConnectorContent`; a server built from the `scion_sdk.connector` entry point `vector_mcp:connector` lists the same content.
-
-### Cross-repo seams
-
-None. The rows depend only on the published `scion-sdk` package, which the connector imports.
+Environment: no new environment variable.
 
 ## Phase 2: Task approach
 
-`tasks.md` holds one task per row, producer first. Rows that depend on none run in parallel. A task is checked when its `Spec:` trailer is on the default branch.
+`tasks.md` holds one task per row, producer first. A task is checked when its `Spec:` trailer is on the default branch.
 
 ## Complexity Tracking
 
@@ -214,14 +63,13 @@ None. The constitution check passed.
 
 ## Build contract
 
-- `pre-commit run --all-files` runs ruff check, ruff format, the shared `connector-standard`, `spec`, `secrets` and `dependency-readiness` gates at the pinned shared revision.
-- `uv run pytest tests` runs the proving tests; the shared complexity, duplication and KISS gates apply their org thresholds and this repository sets no local override.
-- A change adds no scanner suppression and no duplicate implementation of an SDK helper.
+The repository pre-commit hooks apply, and `uv run pytest tests` runs the proving tests. A change adds no scanner suppression and no duplicate implementation of an SDK helper.
 
 ## Production caller chain
 
 - `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R001`: `vector-mcp` in `pyproject.toml` runs `vector_mcp.mcp_server:mcp_server`, which builds its server in `get_mcp_instance` with the package's `ConnectorContent`; a server built from the `scion_sdk.connector` entry point `vector_mcp:connector` lists the same content.
+- `CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003`: connector-sync loads `vector_mcp/connector_sources.py`, whose `vector-collections` source carries the anchor edge of each collection.
 
 ## Cross-repo seams
 
-None. The rows depend only on the published `scion-sdk` package, which the connector imports.
+- SCION-SOURCE-INGEST-R926.9 -> CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003: the link contract `code-data-link` of the SDK; the contract document is contracts/code-data-link.md.

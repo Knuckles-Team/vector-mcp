@@ -13,6 +13,10 @@ Part: conn.data.vector-mcp — vector-mcp
 
 Code: ../../vector_mcp/__init__.py
 
+## Overlap check
+
+Searched the specs of this repository for "packaged content", "release report" and "prompts". `CONN-VECTOR-MCP-DATA-PLATFORM-OPERATIONS` and `VECTOR` own the vector operations and no content listing, so the rows extend this spec.
+
 ## Why a new spec
 
 Searched `specs/` of `vector-mcp` with `git grep` for the terms of this spec. No other spec of this repository owns the capability, so this spec owns it.
