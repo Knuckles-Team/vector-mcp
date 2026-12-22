@@ -151,6 +151,51 @@ def test_new_collection_waits_for_the_query_service(database):
     assert len(database.session.calls) == 5
 
 
+# The server's own answer to CREATE PRIMARY INDEX while the cluster rebalances.
+_REBALANCING = {
+    "code": 5000,
+    "msg": "GSI CreatePrimaryIndex() - cause: Index creation for index #primary, "
+    "bucket vectors, scope _default, collection docs cannot start. Reason: Create "
+    "index or Alter replica cannot proceed due to rebalance in progress..",
+}
+
+
+@pytest.mark.spec("VECTOR-R001.8")
+def test_new_collection_waits_for_the_end_of_a_rebalance(database):
+    database.session.replies = [
+        _Response({"scopes": [{"name": "_default", "collections": []}]}),
+        _Response(),
+        _Response({"errors": [{"code": 12003}]}),
+        _Response({"errors": [_REBALANCING]}),
+        _Response({"errors": [_REBALANCING]}),
+        _Response({"results": []}),
+    ]
+    assert database.create_collection("docs") == "docs"
+    assert len(database.session.calls) == 6
+
+
+@pytest.mark.spec("VECTOR-R001.8")
+def test_a_rebalance_that_outlasts_the_wait_is_a_typed_refusal(database):
+    database.session.replies = [
+        _Response({"scopes": [{"name": "_default", "collections": []}]}),
+        _Response(),
+    ] + [_Response({"errors": [_REBALANCING]})] * 30
+    with pytest.raises(ValueError, match="collection_not_ready"):
+        database.create_collection("docs")
+
+
+@pytest.mark.spec("VECTOR-R001.8")
+def test_another_index_service_error_is_not_waited_out(database):
+    database.session.replies = [
+        _Response({"scopes": [{"name": "_default", "collections": []}]}),
+        _Response(),
+        _Response({"errors": [{"code": 5000, "msg": "GSI: out of memory"}]}),
+    ]
+    with pytest.raises(ValueError, match="couchbase_query_failed_5000"):
+        database.create_collection("docs")
+    assert len(database.session.calls) == 3
+
+
 def test_a_collection_that_never_appears_is_a_typed_refusal(database):
     database.session.replies = [
         _Response({"scopes": [{"name": "_default", "collections": []}]}),

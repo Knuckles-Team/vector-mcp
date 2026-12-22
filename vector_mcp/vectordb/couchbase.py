@@ -26,6 +26,11 @@ _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_%-]{0,250}")
 _KEYSPACE_NOT_FOUND = 12003
 _DUPLICATE_KEY = 12009
 _INDEX_EXISTS = 4300
+# The query service reports every index service error with this one code; only the
+# message tells a passing state of the cluster from a real failure.
+_INDEX_SERVICE = 5000
+_REBALANCING = "rebalance in progress"
+_NOT_YET = frozenset({"collection_not_found", "couchbase_rebalance_in_progress"})
 _READY_ATTEMPTS = 30
 
 
@@ -147,6 +152,8 @@ class CouchbaseVectorDB(VectorDB):
                 raise ValueError("document_exists")
             if code == _INDEX_EXISTS:
                 return []
+            if code == _INDEX_SERVICE and _REBALANCING in str(errors[0].get("msg")):
+                raise ValueError("couchbase_rebalance_in_progress")
             raise ValueError(f"couchbase_query_failed_{code}")
         return list(payload.get("results") or [])
 
@@ -174,7 +181,12 @@ class CouchbaseVectorDB(VectorDB):
         return []
 
     def _await_primary_index(self, collection_name: str) -> None:
-        """A new collection reaches the query service shortly after creation."""
+        """Wait until the collection can be queried.
+
+        The query service learns of a new collection shortly after its creation,
+        and the index service refuses a new index while the cluster rebalances,
+        which a new cluster also does right after its first start.
+        """
         statement = (
             f"CREATE PRIMARY INDEX IF NOT EXISTS ON {self._keyspace(collection_name)}"
         )
@@ -182,7 +194,7 @@ class CouchbaseVectorDB(VectorDB):
             try:
                 self._query(statement)
             except ValueError as exc:
-                if str(exc) != "collection_not_found":
+                if str(exc) not in _NOT_YET:
                     raise
                 self._sleep(1.0)
                 continue
