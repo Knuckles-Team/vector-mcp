@@ -24,9 +24,11 @@ Run `uv run pytest tests` and `pre-commit run --all-files` from the repository r
 ## Row test entries
 
 - `VECTOR-R001.8`: `tests/test_couchbase_backend.py::test_new_collection_waits_for_the_end_of_a_rebalance` observes that the call returns after the server's rebalance answer has ended; the refusal and the other error have their own tests in the same file.
+- `VECTOR-R001.9`: planned L2 `tests/test_base_install.py::test_the_base_install_serves_search_without_the_document_library`.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `VECTOR-R001.8` | n/a: the collection name is checked before any call | VECTOR-R001.8 (an index service that stays unavailable ends in the refusal) | n/a: the index statement is `IF NOT EXISTS`, so two callers get the same index | VECTOR-R001.8 (another server error is refused at once) | n/a: a repeated create finds the collection and waits again | VECTOR-R001.8 (the number of attempts is fixed) | n/a: a refused credential keeps its own code | n/a: no stored data changes |
+| `VECTOR-R001.9` | VECTOR-R001.9 (a document call without the extra is refused before it reads the file) | n/a: the row adds no dependency at run time | n/a: an import at run time | n/a: nothing is written | n/a: the install is the same each time | n/a: the row adds no bound | n/a: no right changes | VECTOR-R001.9 (an installation that reads documents names the extra after the upgrade) |

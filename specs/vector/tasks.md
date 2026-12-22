@@ -13,3 +13,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T007 [US7] VECTOR-R001.6 Hot-path proof.
 - [ ] T008 [US8] VECTOR-R001.7 Store clients.
 - [ ] T009 [US1] VECTOR-R001.8 Wait in `vector_mcp/vectordb/couchbase.py` until a new collection can be queried.
+- [ ] T010 [US1] VECTOR-R001.9 Move the document library into an extra.
+  - Files: `pyproject.toml`, new: `tests/test_base_install.py`.
+  - Outcome: The test must install the wheel without extras, search a collection, and call a reader.
+  - Refusal triggers: EXTRA_NOT_INSTALLED.
+  - Accept: `pytest tests/test_base_install.py::test_the_base_install_serves_search_without_the_document_library -q`.
